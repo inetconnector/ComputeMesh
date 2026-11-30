@@ -11,9 +11,20 @@ if TYPE_CHECKING:
 
 
 
+_CONCEPTUAL_NON_TOOL_RX = re.compile(
+    r"^(?:was\s+ist\s+der\s+unterschied\s+zwischen|worin\s+unterscheiden\s+sich|"
+    r"unterschied\s+zwischen|was\s+(?:bedeutet|versteht\s+man\s+unter|ist\s+eigentlich)|"
+    r"(?:erkläre|erklaere|erklär|erklären)\s+(?:mir\s+)?|warum\s+(?:ist|sind|gibt|entsteht)|"
+    r"what\s+is\s+the\s+difference\s+between|difference\s+between|explain\s+|why\s+(?:is|are|does|do)\s+)\b",
+    re.IGNORECASE,
+)
+
+
 def is_compound_multi_step_query(text: str) -> bool:
     """Checks if a user query has multiple compound actions, steps, or multi-hop requirements."""
     lower = text.lower().strip()
+    if _CONCEPTUAL_NON_TOOL_RX.search(lower):
+        return False
     # Exclude pure presentation / formatting phrases like "und zeige es in einer tabelle", "und zeige die besten angebote in einer tabelle", etc.
     if re.search(r"\bund\s+zeige\b.*?\b(?:in|als)?\s*(?:einer?\s+)?tabelle\b", lower):
         stripped_table = re.sub(r"\bund\s+zeige\b.*?\b(?:in|als)?\s*(?:einer?\s+)?tabelle\b", "", lower).strip()
