@@ -509,6 +509,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         client_ip = str(getattr(self, "client_address", ("", 0))[0] or "")
         is_loopback = _is_loopback_ip(client_ip)
 
+        if req_path == "/health":
+            self._send_json({"status": "ok", "service": "computemesh"}, HTTPStatus.OK)
+            return
+
         if req_path == "/api/appliance/loopback_token":
             if not is_loopback:
                 self._send_unauthorized()
