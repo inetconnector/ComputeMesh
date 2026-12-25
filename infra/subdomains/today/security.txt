@@ -1,0 +1,7 @@
+Contact: mailto:security@inetconnector.com
+Contact: mailto:kontakt@inetconnector.com
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: de, en
+Canonical: https://today.inetconnector.com/.well-known/security.txt
+Policy: https://inetconnector.com/cra/
+CSAF: https://inetconnector.com/.well-known/csaf/provider-metadata.json

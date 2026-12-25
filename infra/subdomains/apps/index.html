@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title data-i18n="page_title">InetConnector Apps | Das zentrale KI- &amp; Produktivitäts-Ökosystem</title>
+  
+  <meta name="description" data-i18n-attr="content" data-i18n="meta_description" content="Alle InetConnector Apps an einem Ort: ComputeMesh, LocalCode, Aegis Marktrisiko-Terminal (Research-Software), Ancesora Genealogieplattform, CausaMind Marktdaten-Research, Konzertsuche, Handover, Klartext, FritzShare, Zeitungskiosk, InetMind und GitHub.">
+  <meta name="keywords" content="InetConnector Apps, ComputeMesh, LocalCode, Aegis Marktrisiko-Terminal (Research-Software), Ancesora Genealogie, CausaMind Marktdaten-Research, Konzertsuche, Handover, Klartext, Convolayers, Share-to-NAS, Zeitungskiosk, InetMind, KI-Apps, Play Store">
+  <meta name="author" content="InetConnector.com – Herbert Daniel Frede">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://apps.inetconnector.com/">
+  <meta property="og:title" content="InetConnector Apps — Das KI- &amp; Produktivitäts-Ökosystem">
+  <meta property="og:description" data-i18n-attr="content" data-i18n="meta_og_description" content="Entdecke die Web-, Desktop- und Mobile-Apps von InetConnector: ComputeMesh, Market-Risk-Frühwarnung, Genealogie, CausaMind, Konzertsuche, lokale Tools und Open Source.">
+  <meta property="og:image" content="https://apps.inetconnector.com/icon-512.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="InetConnector Apps — Das KI- &amp; Produktivitäts-Ökosystem">
+  <meta name="twitter:description" content="Alle InetConnector Apps auf einen Blick. 100% DSGVO-konform, blitzschnell und dezentral.">
+  <meta name="twitter:image" content="https://apps.inetconnector.com/icon-512.png">
+
+  <!-- PWA & Mobile -->
+  <meta name="theme-color" content="#0b101b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="InetConnector">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://inetconnector.com/#organization",
+        "name": "InetConnector",
+        "url": "https://inetconnector.com/",
+        "logo": "https://apps.inetconnector.com/icon-512.png",
+        "sameAs": [
+          "https://github.com/inetconnector",
+          "https://mesh.inetconnector.com"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://apps.inetconnector.com/#website",
+        "url": "https://apps.inetconnector.com/",
+        "name": "InetConnector App Suite",
+        "publisher": { "@id": "https://inetconnector.com/#organization" }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/apps.css?v=2.0">
+</head>
+<body>
+  <!-- Ambient background glow effects -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Top Navigation Header (2-Row Layout) -->
+  <header class="site-header">
+    <!-- Row 1: Brand & Actions -->
+    <div class="container nav-top-row">
+      <a href="/" class="brand">
+        <div class="brand-icon-wrap">
+          <img src="/icon-192.png" alt="InetConnector Logo" class="brand-img">
+        </div>
+        <div class="brand-text-col">
+          <span class="brand-title">Inet<span class="gradient-text">Connector</span></span>
+          <span class="brand-subtitle">App Suite</span>
+        </div>
+        <span class="brand-badge pulse-badge"><span class="pulse-dot"></span> ECOSYSTEM LIVE</span>
+      </a>
+
+      <div class="nav-actions">
+        <button id="lang-toggle-btn" class="lang-toggle" onclick="toggleLanguage()">🇩🇪 Deutsch</button>
+        <a href="https://play.google.com/store/apps/developer?id=InetConnector.com" target="_blank" rel="noopener" class="btn btn-secondary btn-sm nav-playstore-btn" title="Google Play Store Developer">
+          <svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+            <path d="M3.609 1.814L13.792 12 3.61 22.186a2.38 2.38 0 0 1-.61-1.614V3.428c0-.624.225-1.196.609-1.614zm11.241 11.244l2.585 2.585-11.832 6.784 9.247-9.369zm2.585-2.116L4.603 4.158l11.832 6.784 1.001.158zm.974.974l3.784 2.167c.904.518.904 1.365 0 1.883l-3.784 2.167-2.103-2.103 2.103-2.114z"/>
+          </svg>
+          <span>Google Play</span>
+        </a>
+        <a href="https://github.com/inetconnector" target="_blank" rel="noopener" class="btn btn-secondary btn-sm nav-github-btn" title="GitHub Open Source Repositories">
+          <svg class="icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button id="pwa-install-btn" class="btn btn-primary btn-sm" onclick="triggerPWAInstall()" style="display: none;">
+          📲 App installieren
+        </button>
+        <a href="https://mesh.inetconnector.com" class="btn btn-emerald btn-sm" target="_blank" rel="noopener">
+          ⚡ ComputeMesh
+        </a>
+      </div>
+    </div>
+
+    <!-- Row 2: Navigation Links -->
+    <nav class="nav-sub-row">
+      <div class="container nav-sub-container">
+        <ul class="nav-links">
+          <li><a href="#all" class="nav-filter-link active" data-filter="all" onclick="setCategoryFilter('all', event)" data-i18n="nav_all">✨ Alle Apps (11)</a></li>
+          <li><a href="#ai-compute" class="nav-filter-link" data-filter="ai-compute" onclick="setCategoryFilter('ai-compute', event)" data-i18n="nav_ai_compute">⚡ KI &amp; Compute</a></li>
+          <li><a href="#security" class="nav-filter-link" data-filter="security" onclick="setCategoryFilter('security', event)" data-i18n="nav_security">🛡️ Sicherheit &amp; Privacy</a></li>
+          <li><a href="#productivity" class="nav-filter-link" data-filter="productivity" onclick="setCategoryFilter('productivity', event)" data-i18n="nav_productivity">🚀 Produktivität &amp; Alltag</a></li>
+          <li><a href="#storage" class="nav-filter-link" data-filter="storage" onclick="setCategoryFilter('storage', event)" data-i18n="nav_storage">💾 Lokale P2P-Tools</a></li>
+          <li><a href="#developer" class="nav-filter-link" data-filter="developer" onclick="setCategoryFilter('developer', event)" data-i18n="nav_developer">💻 Developer &amp; GitHub</a></li>
+        </ul>
+        <div class="nav-quick-search">
+        <input type="text" id="quick-search-input" placeholder="Schnellsuche..." data-i18n-ph="search_placeholder" oninput="handleSearch(this.value)" autocomplete="off">
+          <span class="search-icon">🔍</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-badge-wrap">
+        <span class="hero-pill">
+          <span class="pill-sparkle">🚀</span> 
+          <span data-i18n="hero_pill">InetConnector Suite 2026 • Web, Desktop &amp; Mobile</span>
+        </span>
+      </div>
+
+      <h1 class="hero-headline" data-i18n="hero_title">
+        Die zentrale Plattform für alle<br>
+        <span class="gradient-text">InetConnector KI- &amp; Cloud-Apps</span>
+      </h1>
+
+      <p class="hero-subline" data-i18n="hero_sub">
+        Greife blitzschnell auf dezentrale GPU-Infrastruktur, autonome Programmier-Agenten, Zero-Knowledge Datenschutz, smarte Alltagshelfer und Open-Source-Tools zu — 100% DSGVO-konform und werbefrei.
+      </p>
+
+      <!-- Google Play & PWA Highlight Banner -->
+      <div class="store-banner-card">
+        <div class="store-banner-left">
+          <div class="store-icon-box">
+            <img src="/icon-192.png" alt="App Icon" class="store-banner-icon">
+          </div>
+          <div class="store-banner-info">
+            <div class="store-badges">
+              <a href="https://play.google.com/store/apps/developer?id=InetConnector.com" target="_blank" rel="noopener" class="badge-tag badge-cyan" style="text-decoration:none;">Google Play Store ↗</a>
+              <span class="badge-tag badge-purple">PWA Standalone</span>
+              <span class="badge-tag badge-emerald">Trusted Web Activity</span>
+            </div>
+            <h3 class="store-banner-title" data-i18n="store_banner_title">InetConnector Apps auf deinem Smartphone &amp; Desktop</h3>
+            <p class="store-banner-desc" data-i18n="store_banner_desc">
+              Installiere die komplette App-Suite direkt als native Android-App via Google Play Store / APK oder als blitzschnelle Progressive Web App (PWA) auf jedem Gerät.
+            </p>
+          </div>
+        </div>
+        <div class="store-banner-actions">
+          <a href="https://play.google.com/store/apps/developer?id=InetConnector.com" target="_blank" rel="noopener" class="btn btn-primary btn-md" id="playstore-link-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M3.609 1.814L13.792 12 3.61 22.186a2.38 2.38 0 0 1-.61-1.614V3.428c0-.624.225-1.196.609-1.614zm11.241 11.244l2.585 2.585-11.832 6.784 9.247-9.369zm2.585-2.116L4.603 4.158l11.832 6.784 1.001.158zm.974.974l3.784 2.167c.904.518.904 1.365 0 1.883l-3.784 2.167-2.103-2.103 2.103-2.114z"/>
+            </svg>
+            <span data-i18n="btn_playstore">Google Play Store</span>
+          </a>
+          <a href="/downloads/InetConnector-Apps-release.apk" class="btn btn-secondary btn-md" download="InetConnector-Apps.apk" id="apk-download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993s-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993s-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1523-.5676.416.416 0 00-.5676.1523l-2.0223 3.503C15.5847 7.917 13.854 7.42 12 7.42c-1.854 0-3.5847.497-5.1366 1.3506L4.841 5.2676a.416.416 0 00-.5676-.1523.416.416 0 00-.1523.5676l1.9973 3.4592C2.688 10.9858 0 14.8505 0 19.3333h24c0-4.4828-2.688-8.3475-6.1185-10.0119"/>
+            </svg>
+            <span data-i18n="btn_download_apk">Android APK laden</span>
+          </a>
+          <button class="btn btn-secondary btn-md" onclick="triggerPWAInstall()" id="hero-pwa-btn">
+            📲 <span data-i18n="btn_install_pwa">PWA Installieren</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Bar -->
+      <div class="metrics-bar">
+        <div class="metric-item">
+          <span class="metric-val">12</span>
+          <span class="metric-label" data-i18n="metric_apps">Ecosystem Apps</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span class="metric-val">100%</span>
+          <span class="metric-label" data-i18n="metric_gdpr">DSGVO &amp; EWR Hosting</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span class="metric-val">0.0 ms</span>
+          <span class="metric-label" data-i18n="metric_latency">Lokale P2P Latenz</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span class="metric-val">Open</span>
+          <span class="metric-label" data-i18n="metric_opensource">Source auf GitHub</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search Bar Section -->
+  <section class="filter-section">
+    <div class="container filter-container">
+      <div class="category-pills">
+        <button class="pill-btn active" data-filter="all" onclick="setCategoryFilter('all', event)" data-i18n="nav_all">Alle (11)</button>
+        <button class="pill-btn" data-filter="ai-compute" onclick="setCategoryFilter('ai-compute', event)" data-i18n="nav_ai_compute">⚡ KI &amp; Compute</button>
+        <button class="pill-btn" data-filter="security" onclick="setCategoryFilter('security', event)" data-i18n="nav_security">🛡️ Sicherheit</button>
+        <button class="pill-btn" data-filter="productivity" onclick="setCategoryFilter('productivity', event)" data-i18n="nav_productivity">🚀 Produktivität</button>
+        <button class="pill-btn" data-filter="storage" onclick="setCategoryFilter('storage', event)" data-i18n="nav_storage">💾 Lokales Netz &amp; NAS</button>
+        <button class="pill-btn" data-filter="developer" onclick="setCategoryFilter('developer', event)" data-i18n="nav_developer">💻 GitHub &amp; Dev</button>
+      </div>
+
+      <div class="search-box-large">
+        <span class="search-icon-lg">🔍</span>
+        <input type="text" id="main-search-input" placeholder="App nach Name, Funktion oder Modell suchen..." data-i18n-ph="search_placeholder" oninput="handleSearch(this.value)">
+        <button id="clear-search-btn" class="clear-btn" onclick="clearSearch()" style="display: none;">✕</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apps Grid Section -->
+  <main class="apps-section">
+    <div class="container">
+      <div id="no-results" class="no-results-card" style="display: none;">
+        <div class="no-results-icon">🔍</div>
+        <h3 data-i18n="no_results_title">Keine App gefunden</h3>
+        <p data-i18n="no_results_desc">Versuche einen anderen Suchbegriff oder setze den Filter zurück.</p>
+        <button class="btn btn-secondary btn-sm" onclick="clearSearch()" data-i18n="reset_filters">Filter zurücksetzen</button>
+      </div>
+
+      <div class="apps-grid" id="apps-grid">
+        <!-- PsyClock Suite -->
+        <article class="app-card" data-category="productivity security ai-compute" data-keywords="psyclock psychotherapie dokumentation transkription uhr wear os watch android windows lokal secure local ki 203 stgb dsgvo">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(14,165,233,0.22));">
+              <span class="app-emoji">⏱️</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-emerald">100% Lokal</span>
+              <span class="badge-tag badge-cyan">Win · Android · Watch</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">PsyClock Suite</h2>
+            <p class="app-tagline">Lokale Dokumentations- &amp; Transkriptions-Suite für Psychotherapeut:innen</p>
+            <p class="app-description">
+              Sitzungen offline auf Smartphone oder Google Watch erfassen, per TLS 1.3 im Praxis-WLAN übertragen und mit Secure Local KI 100% lokal strukturieren (§ 203 StGB, kein Medizinprodukt nach MDR).
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Zero-Cloud</span>
+              <span class="feature-tag">Word &amp; BDT Export</span>
+              <span class="feature-tag">Patienten-Einwilligung PDF</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="/psyclock/" class="btn btn-primary btn-block">
+              <span>PsyClock &amp; Downloads ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 1. ComputeMesh -->
+        <article class="app-card" data-category="ai-compute" data-keywords="computemesh gpu inferenz llm decentralized serverless vram rtx deepseek qwen llama">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(99,102,241,0.2));">
+              <span class="app-emoji">⚡</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-cyan">GPU Mesh</span>
+              <span class="badge-tag badge-emerald">Live</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">ComputeMesh</h2>
+            <p class="app-tagline" data-i18n="card_mesh_tagline">Dezentrales High-Speed GPU-Netzwerk &amp; Serverless AI-Gateway</p>
+            <p class="app-description" data-i18n="card_mesh_desc">
+              Verteilte Rechenleistung für Open-Source LLMs (DeepSeek-R1, Qwen 2.5 Coder, Llama 3.3). OpenAI &amp; Ollama kompatibles High-Speed Streaming zum Bruchteil von Hyperscaler-Kosten.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">OpenAI Drop-In</span>
+              <span class="feature-tag">75% Revenue Share</span>
+              <span class="feature-tag">Zero-Retention</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://mesh.inetconnector.com" target="_blank" rel="noopener" class="btn btn-primary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 2. LocalCode AI Studio -->
+        <article class="app-card" data-category="ai-compute developer" data-keywords="localcode ide code studio autonome entwickler desktop visual studio deepseek offline">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));">
+              <span class="app-emoji">🤖</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-purple">Desktop IDE</span>
+              <span class="badge-tag badge-cyan">Windows / Linux</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">LocalCode AI Studio</h2>
+            <p class="app-tagline" data-i18n="card_localcode_tagline">Autonome Entwickler-IDE mit dezentralen KI-Coding-Agenten</p>
+            <p class="app-description" data-i18n="card_localcode_desc">
+              Modernste KI-Programmierumgebung. Führt lokale und Mesh-gestützte Code-Assistenten aus, automatisiert Refactorings, generiert Tests und läuft auf Wunsch 100% offline.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Agentic Coding</span>
+              <span class="feature-tag">Local Mesh Hook</span>
+              <span class="feature-tag">Zero-Telemetry</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://mesh.inetconnector.com/#downloads" target="_blank" rel="noopener" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 3. Aegis AI Risk Terminal -->
+        <article class="app-card" data-category="security ai-compute" data-keywords="aegis risk terminal börse crash börsencrash tail-risk volatilität markt liquidität finanzen aktien crash-radar">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(245,158,11,0.2));">
+              <span class="app-emoji">📉</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-red">Crash Radar</span>
+              <span class="badge-tag badge-cyan">Risk Terminal</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Aegis AI Risk Terminal</h2>
+            <p class="app-tagline" data-i18n="card_aegis_tagline">KI-gestütztes Risk Terminal für Börsencrashs &amp; Markt-Stress</p>
+            <p class="app-description" data-i18n="card_aegis_desc">
+              Echtzeit-Frühwarnsystem für Börsencrashs, Volatilitätsschocks, Liquiditätskrisen und systemische Marktrisiken mit Fragilitäts- und Trigger-Signalen.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Crash Probability</span>
+              <span class="feature-tag">Tail-Risk Simulator</span>
+              <span class="feature-tag">Vol-Shock Radar</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://aegis.inetconnector.com" target="_blank" rel="noopener" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 4. Ancesora AI -->
+        <article class="app-card" data-category="productivity ai-compute" data-keywords="ancesora genealogie stammbaum ahnenforschung familienarchiv personen quellen">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(239,68,68,0.2));">
+              <span class="app-emoji">🌳</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-amber">Genealogieplattform</span>
+              <span class="badge-tag badge-purple">Familienarchive</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Ancesora AI</h2>
+            <p class="app-tagline" data-i18n="card_ancesora_tagline">Moderne Genealogieplattform für Familienarchive</p>
+            <p class="app-description" data-i18n="card_ancesora_desc">
+              Genealogieplattform für Familienarchive, Personen, Quellen und interaktive Stammbäume.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Familienarchive</span>
+              <span class="feature-tag">Personen &amp; Quellen</span>
+              <span class="feature-tag">Interaktiver Stammbaum</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://ancesora.com" target="_blank" rel="noopener" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 5. Heute & Morgen Konzertsuche -->
+        <article class="app-card" data-category="productivity" data-keywords="today heute morgen konzert konzerte veranstaltung ort plz radius venue event">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(236,72,153,0.2), rgba(168,85,247,0.2));">
+              <span class="app-emoji">📅</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-rose">Konzertsuche</span>
+              <span class="badge-tag badge-cyan">Heute &amp; morgen</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Heute &amp; Morgen</h2>
+            <p class="app-tagline" data-i18n="card_today_tagline">Konzerte heute und morgen in deiner Nähe</p>
+            <p class="app-description" data-i18n="card_today_desc">
+              Finde Konzerte für heute und morgen nach Ort, PLZ und Radius mit recherchierten Veranstaltungs- und Quellenangaben.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Ort &amp; Radius</span>
+              <span class="feature-tag">Veranstaltungsquellen</span>
+              <span class="feature-tag">Heute &amp; morgen</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://today.inetconnector.com" target="_blank" rel="noopener" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 6. CausaMind Marktdaten-Research -->
+        <article class="app-card" data-category="finance ai-compute" data-keywords="causamind market predictor trading börse aktien signal buy sell hold risiko portfolio crash">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(245,158,11,0.2));">
+              <span class="app-emoji">📉</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-red">Market Research</span>
+              <span class="badge-tag badge-amber">Risk-aware</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">CausaMind Marktdaten-Research</h2>
+            <p class="app-tagline" data-i18n="card_causamind_tagline">Research-Signale und risikobewusste Trading-Pläne</p>
+            <p class="app-description" data-i18n="card_causamind_desc">
+              Dashboard für gerankte Kauf-, Verkaufs- und Haltepläne mit Positionsgröße, Gültigkeitsfenster und Ausführungshinweisen.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Buy / Sell / Hold</span>
+              <span class="feature-tag">Risk context</span>
+              <span class="feature-tag">Portfolio state</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://trade.inetconnector.com/" target="_blank" rel="noopener" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 6. Handover AI -->
+        <article class="app-card" data-category="productivity ai-compute" data-keywords="handover wohnung übergabe protokoll mieter vermieter schaden fotos ki erkennung pdf rechtssicher">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(16,185,129,0.2));">
+              <span class="app-emoji">📋</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-blue">Immobilien KI</span>
+              <span class="badge-tag badge-emerald">PDF Export</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Handover AI</h2>
+            <p class="app-tagline" data-i18n="card_handover_tagline">Digitale Wohnungsübergabe mit automatischer KI-Schadenserkennung</p>
+            <p class="app-description" data-i18n="card_handover_desc">
+              Erstelle rechtssichere Übergabeprotokolle in Minuten. KI-gestützte Schadens- und Mängelerkennung direkt auf Fotos, Raum-für-Raum Führung und digitale Unterschriften.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Foto-Schadens-KI</span>
+              <span class="feature-tag">Digitale Signatur</span>
+              <span class="feature-tag">PDF-Protokoll</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="/handover/" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 7. Klartext / Convolayers -->
+        <article class="app-card" data-category="productivity ai-compute" data-keywords="klartext convolayers audio sprache transkription whisper voice meeting aufnahme text speech">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.2));">
+              <span class="app-emoji">🎙️</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-purple">Voice AI</span>
+              <span class="badge-tag badge-cyan">Transkription</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Klartext / Convolayers</h2>
+            <p class="app-tagline" data-i18n="card_klartext_tagline">Hochpräzise Audio-Transkription &amp; intelligente Sprachanalysen</p>
+            <p class="app-description" data-i18n="card_klartext_desc">
+              Verwandle Sprachnotizen, Telefonate und Meeting-Aufnahmen in sauberen, gegliederten Text. Automatische Sprechererkennung, Zusammenfassungen und Aufgaben-Extraktion.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Whisper Powered</span>
+              <span class="feature-tag">Diarization</span>
+              <span class="feature-tag">KI-Summary</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="/klartext/" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 8. Share-to-NAS / FritzShare -->
+        <article class="app-card" data-category="storage productivity" data-keywords="share-to-nas fritzshare nas dateien share upload fritzbox speicher lan cloud p2p dateitransfer">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(16,185,129,0.2));">
+              <span class="app-emoji">💾</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-cyan">LAN P2P</span>
+              <span class="badge-tag badge-emerald">Zero-Cloud</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Share-to-NAS (FritzShare)</h2>
+            <p class="app-tagline" data-i18n="card_nas_tagline">Sicherer 1-Klick Dateitransfer ins Heimnetzwerk &amp; private NAS</p>
+            <p class="app-description" data-i18n="card_nas_desc">
+              Sende Fotos, Videos und Dokumente ohne Drittanbieter-Cloud direkt vom Smartphone auf deine FRITZ!Box oder Synology/QNAP NAS. Blitzschnell, verschlüsselt und 100% lokal.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">FRITZ!NAS Sync</span>
+              <span class="feature-tag">Ende-zu-Ende</span>
+              <span class="feature-tag">Direkter Stream</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="/share-to-nas/" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 9. Zeitungskiosk -->
+        <article class="app-card" data-category="productivity" data-keywords="zeitungskiosk nachrichten news feed rss themen radar zeitung artikel aggregator">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(14,165,233,0.2));">
+              <span class="app-emoji">📰</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-amber">News Radar</span>
+              <span class="badge-tag badge-blue">Smart Feed</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">Zeitungskiosk</h2>
+            <p class="app-tagline" data-i18n="card_kiosk_tagline">Intelligenter digitaler Newsfeed &amp; kuratiertes Themenradar</p>
+            <p class="app-description" data-i18n="card_kiosk_desc">
+              Bündelt relevante Qualitätsmedien und Fachquellen in einer aufgeräumten, werbefreien Leseumgebung. Intelligente Themenfilterung und KI-Kurzzusammenfassungen.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Ad-Free Reader</span>
+              <span class="feature-tag">Multi-Source</span>
+              <span class="feature-tag">Themen-Alerts</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="/zeitungskiosk/" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 10. InetMind -->
+        <article class="app-card" data-category="productivity ai-compute" data-keywords="inetmind mind notes notizen second brain wissens graph zettelkasten verknüpfung search">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(236,72,153,0.2));">
+              <span class="app-emoji">🧠</span>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-purple">Second Brain</span>
+              <span class="badge-tag badge-cyan">Wissensgraph</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">InetMind</h2>
+            <p class="app-tagline" data-i18n="card_mind_tagline">Semantisches Wissensnetzwerk &amp; vernetzter Second-Brain Speicher</p>
+            <p class="app-description" data-i18n="card_mind_desc">
+              Verknüpfe Gedanken, Dokumente und Ideen in einem interaktiven Wissensnetzwerk. Semantische Suche findet Querverbindungen und hilft beim schnellen Verfassen komplexer Zusammenhänge.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">Knowledge Graph</span>
+              <span class="feature-tag">Vektor-Suche</span>
+              <span class="feature-tag">Bi-Direktional</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="/inetmind/" class="btn btn-secondary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 11. GitHub & Open Source Ecosystem -->
+        <article class="app-card card-highlight" data-category="developer" data-keywords="github git repository open source code sdk python controlplane tools computemesh inetconnector">
+          <div class="card-header">
+            <div class="app-icon-wrap" style="background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(99,102,241,0.25));">
+              <svg class="app-emoji-svg" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+            </div>
+            <div class="card-badges">
+              <span class="badge-tag badge-white">Open Source</span>
+              <span class="badge-tag badge-emerald">GitHub Org</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="app-title">InetConnector auf GitHub</h2>
+            <p class="app-tagline" data-i18n="card_github_tagline">Offizielle Repositories, SDKs, ControlPlane &amp; Open-Source Tools</p>
+            <p class="app-description" data-i18n="card_github_desc">
+              Erkunde den Quellcode unserer dezentralen AI-Systeme, Python &amp; Node SDKs, ControlPlane Orchestrierung, CLI-Tools und trage aktiv zur Entwicklung bei.
+            </p>
+            <div class="card-features">
+              <span class="feature-tag">ComputeMesh Repo</span>
+              <span class="feature-tag">Python &amp; REST SDKs</span>
+              <span class="feature-tag">CI/CD Workflows</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://github.com/inetconnector" target="_blank" rel="noopener" class="btn btn-primary btn-block">
+              <span data-i18n="btn_open_app">App öffnen ➜</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <!-- Ecosystem Architecture Section -->
+  <section class="ecosystem-section">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-i18n="sec_arch_title">Ein einheitliches, dezentrales Ökosystem</h2>
+        <p class="section-sub" data-i18n="sec_arch_sub">Alle Apps arbeiten nahtlos zusammen — abgesichert durch Zero-Knowledge Kryptografie und gehostet im EWR.</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-icon">⚡</div>
+          <h3 data-i18n="arch_1_title">Dezentrale Power</h3>
+          <p data-i18n="arch_1_desc">ComputeMesh verteilt Inferenz- und Trainingsaufgaben direkt an GPUs weltweit mit automatischer Lastverteilung und Failover.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">📉</div>
+          <h3 data-i18n="arch_2_title">Systemischer Risikoschutz</h3>
+          <p data-i18n="arch_2_desc">Aegis AI Risk Terminal überwacht Börsencrashs, Volatilitätsschocks, Liquiditätskrisen und systemische Marktrisiken in Echtzeit.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">📱</div>
+          <h3 data-i18n="arch_3_title">Überall Verfügbar</h3>
+          <p data-i18n="arch_3_desc">Nativ im Google Play Store als Android TWA, als blitzschnelle PWA im Web und als Standalone Desktop-App.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+      <div class="footer-col brand-col">
+        <div class="brand-footer">
+          <img src="/icon-192.png" alt="Logo" class="footer-logo-img">
+          <span class="brand-title">Inet<span class="gradient-text">Connector</span></span>
+        </div>
+        <p class="footer-desc" data-i18n="footer_desc">
+          Zukunftsfähige KI-, Cloud- und Produktivitäts-Systeme. Dezentral, sicher und unabhängig entwickelt.
+        </p>
+        <div class="footer-social-links">
+          <a href="https://play.google.com/store/apps/developer?id=InetConnector.com" target="_blank" rel="noopener" class="footer-social-link" title="Google Play Store Developer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M3.609 1.814L13.792 12 3.61 22.186a2.38 2.38 0 0 1-.61-1.614V3.428c0-.624.225-1.196.609-1.614zm11.241 11.244l2.585 2.585-11.832 6.784 9.247-9.369zm2.585-2.116L4.603 4.158l11.832 6.784 1.001.158zm.974.974l3.784 2.167c.904.518.904 1.365 0 1.883l-3.784 2.167-2.103-2.103 2.103-2.114z"/>
+            </svg>
+            <span>Google Play</span>
+          </a>
+          <a href="https://github.com/inetconnector" target="_blank" rel="noopener" class="footer-social-link" title="GitHub">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a href="https://mesh.inetconnector.com" target="_blank" rel="noopener" class="footer-social-link">⚡ ComputeMesh</a>
+          <a href="https://inetconnector.com" target="_blank" rel="noopener" class="footer-social-link">🌐 InetConnector</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-col-title">Apps &amp; Services</h4>
+        <ul class="footer-links">
+          <li><a href="https://mesh.inetconnector.com">ComputeMesh GPU Gateway</a></li>
+          <li><a href="https://mesh.inetconnector.com/#downloads">LocalCode AI Studio</a></li>
+          <li><a href="https://aegis.inetconnector.com" target="_blank" rel="noopener">Aegis AI Risk Terminal</a></li>
+          <li><a href="https://ancesora.com" target="_blank" rel="noopener">Ancesora AI Genealogie</a></li>
+          <li><a href="https://today.inetconnector.com">Heute &amp; Morgen Konzertsuche</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-col-title">Lokale &amp; Web Tools</h4>
+        <ul class="footer-links">
+          <li><a href="/handover/">Handover AI Protokolle</a></li>
+          <li><a href="/klartext/">Klartext Audio-Transkription</a></li>
+          <li><a href="/share-to-nas/">Share-to-NAS FritzShare</a></li>
+          <li><a href="/zeitungskiosk/">Zeitungskiosk Feed</a></li>
+          <li><a href="/inetmind/">InetMind Second Brain</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-col-title">Rechtliches &amp; Stores</h4>
+        <ul class="footer-links">
+          <li><a href="https://play.google.com/store/apps/developer?id=InetConnector.com" target="_blank" rel="noopener">Google Play Store Profil</a></li>
+          <li><a href="https://github.com/inetconnector" target="_blank" rel="noopener">GitHub Organisation</a></li>
+          <li><a href="/impressum.html">Impressum (§ 5 DDG)</a></li>
+          <li><a href="/privacy.html">Datenschutz (DSGVO)</a></li>
+          <li><a href="/terms.html">Nutzungsbedingungen (AGB)</a></li>
+          <li><a href="https://inetconnector.com/barrierefreiheit.html">Barrierefreiheit (BFSG)</a></li>
+          <li><a href="https://inetconnector.com/cra/">EU CRA &amp; Security</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-container">
+        <p>&copy; 2026 InetConnector.com – Herbert Daniel Frede. Alle Rechte vorbehalten. 100% DSGVO-konform, Zero-Knowledge &amp; dezentrale Rechenleistung.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/apps.js?v=2.0"></script>
+</body>
+</html>
