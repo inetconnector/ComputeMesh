@@ -1,0 +1,65 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:c63621bb-3ae6-471d-9e20-9b3eea823e67",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-25T12:35:45Z",
+    "component": {
+      "type": "application",
+      "name": "computemesh-nodeos-community",
+      "description": "ComputeMesh NodeOS Community Image (ISO/IMG.XZ)",
+      "version": "1.2.193",
+      "purl": "pkg:generic/computemesh-nodeos-community@1.2.193",
+      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
+      "licenses": [
+        {
+          "expression": "GPL-2.0-only AND MIT AND Apache-2.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cra:classification",
+          "value": "Free Non-Commercial Open-Source Community Image (Recital 18 CRA)"
+        },
+        {
+          "name": "cra:security_support_until",
+          "value": "2027-12"
+        },
+        {
+          "name": "cra:support_justification",
+          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
+        },
+        {
+          "name": "artifact:filename",
+          "value": "computemesh-nodeos-x86_64.iso"
+        }
+      ]
+    },
+    "supplier": {
+      "name": "InetConnector.com \u2014 Herbert Daniel Frede",
+      "url": [
+        "https://inetconnector.com/",
+        "https://inetconnector.com/cra/"
+      ],
+      "contact": [
+        {
+          "email": "security@inetconnector.com"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "llama.cpp",
+      "version": "v0.4.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:github/ggerganov/llama.cpp@v0.4.1"
+    }
+  ]
+}

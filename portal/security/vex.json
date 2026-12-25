@@ -1,0 +1,25 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://inetconnector.com/security/vex.json",
+  "author": "InetConnector.com — Herbert Daniel Frede (security@inetconnector.com)",
+  "role": "EU Cyber Resilience Act (EU) 2024/2847 Manufacturer & Vulnerability Coordinator",
+  "timestamp": "2026-12-25T12:35:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "NONE-ACTIVE-COMPUTEMESH-2026-12",
+        "description": "Routine EU CRA Art. 14 security audit status: 0 known actively exploited vulnerabilities across ComputeMesh 1.2.x client packages and API endpoints as of 2026-12-25."
+      },
+      "products": [
+        { "@id": "pkg:generic/computemesh-desktop-win-x64@1.2.193" },
+        { "@id": "pkg:generic/computemesh-linux-x86_64@1.2.193" },
+        { "@id": "pkg:android/com.inetconnector.computemesh@1.2.193" },
+        { "@id": "pkg:generic/computemesh-nodeos-community@1.2.193" }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Security support period under Art. 13(8) sentence 2 CRA: 2027-12 (12 months) for ComputeMesh 1.2.x client releases; active subscription term for hosted API; ComputeMesh NodeOS is provided as a free non-commercial open-source community image (best-effort until 2027-12)."
+    }
+  ]
+}

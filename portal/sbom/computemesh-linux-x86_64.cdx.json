@@ -1,0 +1,67 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:71f39b6e-d242-4001-8a88-12e77f0ffc97",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-25T12:35:45Z",
+    "component": {
+      "type": "application",
+      "name": "computemesh-linux-x86_64",
+      "description": "ComputeMesh Linux x86_64 Runtime",
+      "version": "1.2.193",
+      "purl": "pkg:generic/computemesh-linux-x86_64@1.2.193",
+      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
+      "licenses": [
+        {
+          "license": {
+            "name": "Commercial / MIT-Apache Client"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "cra:classification",
+          "value": "Default (Art. 32(1) Module A)"
+        },
+        {
+          "name": "cra:security_support_until",
+          "value": "2027-12"
+        },
+        {
+          "name": "cra:support_justification",
+          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
+        },
+        {
+          "name": "artifact:filename",
+          "value": "computemesh-linux-x86_64.tar.gz"
+        }
+      ]
+    },
+    "supplier": {
+      "name": "InetConnector.com \u2014 Herbert Daniel Frede",
+      "url": [
+        "https://inetconnector.com/",
+        "https://inetconnector.com/cra/"
+      ],
+      "contact": [
+        {
+          "email": "security@inetconnector.com"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "llama.cpp",
+      "version": "v0.4.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:github/ggerganov/llama.cpp@v0.4.1"
+    }
+  ]
+}

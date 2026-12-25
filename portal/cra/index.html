@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EU CRA Konformität, SBOMs &amp; Anhang II — InetConnector.com / ComputeMesh</title>
+  <meta name="description" content="EU Cyber Resilience Act (VO (EU) 2024/2847) Konformitäts-Hub für InetConnector.com &amp; ComputeMesh: Support-Ende 2027-12 (Art. 13 Abs. 8 S. 2 CRA), CycloneDX 1.6 SBOMs, NodeOS Community-Abgrenzung, OpenVEX/CSAF &amp; EU AI Act Art. 50." />
+  <link rel="canonical" href="https://inetconnector.com/cra/" />
+  <style>
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0f172a; color:#e2e8f0; line-height:1.65; }
+    main { max-width:980px; margin:0 auto; padding:40px 20px 72px; }
+    a { color:#38bdf8; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:22px 24px; margin-top:18px; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; background:#0f766e; color:#f0fdfa; font-size:12px; font-weight:600; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    th, td { text-align:left; padding:10px; border-bottom:1px solid #334155; vertical-align:top; }
+    th { color:#94a3b8; }
+    footer { max-width:980px; margin:0 auto; padding:20px; border-top:1px solid #334155; font-size:13px; color:#94a3b8; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">← Zurück zu InetConnector.com / ComputeMesh</a></p>
+    <span class="pill">EU CRA (VO (EU) 2024/2847) · Art. 14 aktiv · EU AI Act Art. 50 · CycloneDX 1.6</span>
+    <h1>EU Cyber Resilience Act (CRA) — Konformitäts-Hub &amp; Anhang-II-Informationen</h1>
+    <p><strong>Hersteller / Anbieter:</strong> InetConnector.com — Herbert Daniel Frede, Bismarckstraße 6, 97209 Veitshöchheim, Deutschland · Sicherheitskontakt (RFC 9116): <a href="mailto:security@inetconnector.com">security@inetconnector.com</a> (<a href="/.well-known/security.txt">/.well-known/security.txt</a>).</p>
+
+    <div class="card">
+      <h2>1. Produktklassifizierung, Support-Enddaten (Art. 13 Abs. 8 S. 2 CRA) &amp; CycloneDX 1.6 SBOMs</h2>
+      <p>Gemäß <strong>Art. 13 Abs. 8 Satz 2 CRA</strong> entspricht der Sicherheits-Support-Zeitraum der objektiv begründeten, erwarteten Nutzungsdauer des jeweiligen Rapid-Release-Zweigs (<strong>12 Monate → 2027-12</strong> für ComputeMesh 1.2.x Clients; <strong>aktive Vertragslaufzeit</strong> für die gehostete ComputeMesh Inferenz-API). Das <strong>ComputeMesh NodeOS Image (ISO/IMG)</strong> wird ausdrücklich als <strong>kostenloses, nicht-kommerzielles Open-Source-Community-Image</strong> bereitgestellt (Erwägungsgrund 18 / Art. 2 Abs. 5 CRA; Best-Effort-Community-Updates bis <code>2027-12</code>).</p>
+      <table>
+        <thead>
+          <tr><th>Paket / Dienst</th><th>CRA-Einordnung</th><th>Sicherheits-Support bis</th><th>CycloneDX 1.6 SBOM</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ComputeMesh Desktop (Windows x64)</strong> <code>v1.2.193</code></td><td>Standard-Produkt mit digitalen Elementen (Art. 32 Abs. 1 Modul A)</td><td><strong>2027-12</strong> (12 Monate)</td><td><a href="/sbom/computemesh-desktop-win-x64.cdx.json">CDX 1.6 JSON</a></td></tr>
+          <tr><td><strong>ComputeMesh Linux Runtime</strong> <code>v1.2.193</code></td><td>Standard-Produkt (Modul A)</td><td><strong>2027-12</strong> (12 Monate)</td><td><a href="/sbom/computemesh-linux-x86_64.cdx.json">CDX 1.6 JSON</a></td></tr>
+          <tr><td><strong>ComputeMesh Android (APK/AAB)</strong> <code>v1.2.193</code></td><td>Standard-Produkt (Modul A)</td><td><strong>2027-12</strong> (12 Monate)</td><td><a href="/sbom/computemesh-android.cdx.json">CDX 1.6 JSON</a></td></tr>
+          <tr><td><strong>ComputeMesh NodeOS (ISO / IMG.XZ)</strong> <code>v1.2.193</code></td><td>Kostenloses, nicht-kommerzielles Open-Source-Community-Image (ErwGr. 18 CRA; GPL-Source-Angebot s. u.)</td><td><strong>2027-12</strong> (Community Best-Effort)</td><td><a href="/sbom/computemesh-nodeos-community.cdx.json">CDX 1.6 JSON</a></td></tr>
+          <tr><td><strong>ComputeMesh Cloud Inferenz-API &amp; Marketplace</strong></td><td>Gehosteter Dienst / Remote Data Processing (Art. 3 Nr. 2 CRA, Art. 32 DSGVO, Art. 50 EU AI Act)</td><td><strong>Aktive Vertragslaufzeit</strong></td><td><a href="/sbom/computemesh-suite.cdx.json">Suite BOM (CDX 1.6)</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>2. Anhang II — Sicherheits- &amp; Nutzerhinweise sowie GPL-Quellcode-Angebot (NodeOS)</h2>
+      <ul>
+        <li><strong>Integritätsprüfung:</strong> Alle Downloads sind über SHA-256 in <a href="/downloads/version.json">/downloads/version.json</a> und <a href="/downloads/computemesh-nodeos-x86_64.provenance.json">provenance.json</a> verifizierbar.</li>
+        <li><strong>Secure-by-Default:</strong> TLS 1.2+/1.3 Transportverschlüsselung, flüchtige RAM-Inferenz ohne persistente Prompt-Logs, gehärtete Nginx-Header (HSTS/CSP).</li>
+        <li><strong>GPL/LGPL Written Offer (ComputeMesh NodeOS):</strong> Soweit das kostenlose Community-Image <code>computemesh-nodeos-x86_64.iso/.img.xz</code> Linux-Kernel- oder GNU/Linux-Pakete unter GPLv2/GPLv3/LGPL enthält, stellen wir den korrespondierenden Quellcode samt Build-Skripten über <a href="https://github.com/inetconnector/ComputeMesh" target="_blank" rel="noopener">github.com/inetconnector/ComputeMesh</a> sowie auf schriftliche Anfrage an <a href="mailto:kontakt@inetconnector.com">kontakt@inetconnector.com</a> für mindestens 3 Jahre kostenfrei bereit.</li>
+        <li><strong>EU AI Act Transparenz (VO (EU) 2024/1689 Art. 50):</strong> KI-Chat, Playground, Agent-Workspace und Inferenz-API kennzeichnen maschinell erzeugte Ausgaben transparent. Keine Hochrisiko-Anwendung i. S. d. Art. 6 EU AI Act; Nutzer prüfen KI-Ausgaben eigenverantwortlich.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Anhang V — CRA-Readiness-Erklärung &amp; Art. 14 Meldekanal</h2>
+      <p>Die ab <strong>11.09.2026</strong> verbindlichen Meldepflichten nach Art. 14 CRA (24h Frühwarnung, 72h Meldung, 14d Abschlussbericht über die BSI/ENISA Single Reporting Platform) sind vollständig etabliert. Formale EU-Konformitätserklärungen (Anhang V) und CE-Kennzeichnung für kommerzielle Produkte werden fristgerecht vor dem 11.12.2027 finalisiert.</p>
+      <p><a href="/security/advisories/">Security Advisories (Art. 14 CRA)</a> · <a href="/security/vex.json">OpenVEX 0.2.0</a> · <a href="/.well-known/csaf/provider-metadata.json">CSAF 2.0</a> · <a href="/security.html">Sicherheits- &amp; DSGVO-Architektur</a></p>
+    </div>
+  </main>
+  <footer>
+    <span>© 2026 InetConnector.com — Herbert Daniel Frede · Bismarckstraße 6, 97209 Veitshöchheim</span>
+    <span><a href="/impressum.html">Impressum</a> · <a href="/privacy.html">Datenschutz</a> · <a href="/terms.html">AGB</a> · <a href="/barrierefreiheit.html">Barrierefreiheit (BFSG)</a> · <a href="/kuendigung.html">Kündigung</a></span>
+  </footer>
+</body>
+</html>
