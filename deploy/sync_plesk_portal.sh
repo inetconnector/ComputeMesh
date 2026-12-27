@@ -292,9 +292,16 @@ EOF
     systemctl daemon-reload
   fi
 
-  for vdom in inetconnector.com mesh.inetconnector.com; do
+  for vdom in inetconnector.com mesh.inetconnector.com ai.inetconnector.com; do
     if [ -d "/var/www/vhosts/system/${vdom}/conf" ]; then
+      NEED_VDOM_RECONF=0
+      if [ ! -f "/var/www/vhosts/system/${vdom}/conf/vhost_nginx.conf" ]; then
+        NEED_VDOM_RECONF=1
+      fi
       tr -d '\r' < "${PORTAL_SRC}/vhost_nginx.conf" > "/var/www/vhosts/system/${vdom}/conf/vhost_nginx.conf"
+      if [ "${NEED_VDOM_RECONF}" -eq 1 ] && command -v plesk >/dev/null 2>&1; then
+        plesk sbin httpdmng --reconfigure-domain "${vdom}" || true
+      fi
     fi
   done
   if [ -f "${REPO_DIR}/infra/subdomains/apps/vhost_nginx.conf" ] && [ -d /var/www/vhosts/system/apps.inetconnector.com/conf ]; then
