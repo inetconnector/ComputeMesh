@@ -1,20 +1,20 @@
 {
   "version": "1.2.193",
-  "release_date": "2026-11-21T21:35:10.203928+00:00",
+  "release_date": "2026-12-27T11:59:11.760156+00:00",
   "min_compatible_version": "1.0.0",
   "public_key": "0f559b72426bc24e12bd67790af054b2dba713bf0deb1bcc2faf0dfa1200f2bc",
   "platforms": {
     "windows-x64": {
       "filename": "ComputeMesh-Setup-x64.exe",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Setup-x64.exe",
-      "sha256": "6914aa7db16228e470153f17caf2b4a0675ff2cafbcbc85fdb0521bdd2f216fe",
-      "size_bytes": 115374962
+      "sha256": "879d9d82733f3ced45e6f60370842a9ae383eba82307dacc82b36161b089b075",
+      "size_bytes": 115996886
     },
     "linux-x64": {
       "filename": "computemesh-linux-x86_64.tar.gz",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-linux-x86_64.tar.gz",
-      "sha256": "15655c5d32f5e835eaff08c43c505ef0d0900f30714e80cff49e0178e58b4e30",
-      "size_bytes": 82058667
+      "sha256": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5",
+      "size_bytes": 82164093
     },
     "nodeos-iso": {
       "filename": "computemesh-nodeos-x86_64.iso",
@@ -55,9 +55,9 @@
     "android-release-metadata": {
       "filename": "ComputeMesh-Android.json",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Android.json",
-      "sha256": "a352716653aec642f9b71caa18498ff49c049abcbd757a5967d1e40ed02927a4",
+      "sha256": "f6d3754b334c153a63922f8d5a8844255bd5d6de40bfdb30d5b7db6ced340a27",
       "size_bytes": 781
     }
   },
-  "signature": "a484952b90795a2a84efd520be8546b1491282bd87d43dbf63d08474d6bd89ef31dc82b05e6681bb7e5e66eed392c8da0093909b34dd7307df85050f46f70a05"
+  "signature": "92d3324175b8f42b28a692bae2ebf2a19a06860d52865899351cae19ae2dd310b1643bd57031e479907a99476fcdee2c100043bd8bd4cdbc80b85ea527739701"
 }
