@@ -10,42 +10,49 @@
     body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0f172a; color:#e2e8f0; line-height:1.65; }
     main { max-width:920px; margin:0 auto; padding:40px 20px 72px; }
     a { color:#38bdf8; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .lang-btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:6px 12px; cursor:pointer; font-size:13px; }
     .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:22px 24px; margin-top:18px; }
     footer { max-width:920px; margin:0 auto; padding:20px; border-top:1px solid #334155; font-size:13px; color:#94a3b8; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
   </style>
 </head>
 <body>
   <main>
-    <p><a href="/">← Zurück zu InetConnector.com</a></p>
-    <h1>Erklärung zur Barrierefreiheit (BFSG / EAA)</h1>
-    <p>Stand: 25. Dezember 2026 · Gilt für <strong>https://inetconnector.com/</strong> sowie die zugehörigen Subdomains (<code>apps</code>, <code>aegis</code>, <code>ancesora</code>, <code>smartx</code>, <code>today</code>, <code>momentum</code>).</p>
+    <div class="top-bar">
+      <p><a href="/" data-i18n="legal_back_home">← Zurück zu InetConnector.com / ComputeMesh</a></p>
+      <button id="lang-toggle-btn" class="lang-btn" onclick="toggleLanguage()">🇬🇧 English</button>
+    </div>
+    <h1 data-i18n="bfsg_h1">Erklärung zur Barrierefreiheit (BFSG / EAA)</h1>
+    <p data-i18n="bfsg_intro">Stand: 25. Dezember 2026 · Gilt für <strong>https://inetconnector.com/</strong> sowie die zugehörigen Subdomains (<code>apps</code>, <code>aegis</code>, <code>ancesora</code>, <code>smartx</code>, <code>today</code>, <code>momentum</code>).</p>
 
     <div class="card">
-      <h2>1. Anbieter &amp; Maßstab</h2>
-      <p><strong>InetConnector.com — Herbert Daniel Frede</strong>, Bismarckstraße 6, 97209 Veitshöchheim, Deutschland. Wir richten unsere Webangebote und digitalen Dienste an den Anforderungen des <strong>Barrierefreiheitsstärkungsgesetzes (BFSG)</strong>, der <strong>BFSGV</strong>, der <strong>Richtlinie (EU) 2019/882 (European Accessibility Act)</strong>, der <strong>ETSI EN 301 549</strong> sowie der <strong>WCAG 2.2 (Stufe AA)</strong> aus.</p>
+      <h2 data-i18n="bfsg_s1_h2">1. Anbieter &amp; Maßstab</h2>
+      <p data-i18n="bfsg_s1_p"><strong>InetConnector.com — Herbert Daniel Frede</strong>, Bismarckstraße 6, 97209 Veitshöchheim, Deutschland. Wir richten unsere Webangebote und digitalen Dienste an den Anforderungen des <strong>Barrierefreiheitsstärkungsgesetzes (BFSG)</strong>, der <strong>BFSGV</strong>, der <strong>Richtlinie (EU) 2019/882 (European Accessibility Act)</strong>, der <strong>ETSI EN 301 549</strong> sowie der <strong>WCAG 2.2 (Stufe AA)</strong> aus.</p>
     </div>
 
     <div class="card">
-      <h2>2. Stand der Vereinbarkeit</h2>
-      <p>Die Webangebote sind mit den Anforderungen der WCAG 2.2 AA und EN 301 549 <strong>weitgehend vereinbar</strong> (semantische Struktur, Tastaturbedienbarkeit, hohe Kontraste, skalierbare Schriftgrößen, Textalternativen). Komplexe interaktive Visualisierungen (z. B. Live-Charts, Netzwerk-/Flotten-Topologien) stellen zugrundeliegende Kennzahlen zusätzlich tabellarisch oder per API/Text bereit.</p>
+      <h2 data-i18n="bfsg_s2_h2">2. Stand der Vereinbarkeit</h2>
+      <p data-i18n="bfsg_s2_p">Die Webangebote sind mit den Anforderungen der WCAG 2.2 AA und EN 301 549 <strong>weitgehend vereinbar</strong> (semantische Struktur, Tastaturbedienbarkeit, hohe Kontraste, skalierbare Schriftgrößen, Textalternativen). Komplexe interaktive Visualisierungen (z. B. Live-Charts, Netzwerk-/Flotten-Topologien) stellen zugrundeliegende Kennzahlen zusätzlich tabellarisch oder per API/Text bereit.</p>
     </div>
 
     <div class="card">
-      <h2>3. Barriere melden (Feedback-Mechanismus)</h2>
-      <p><strong>E-Mail:</strong> <a href="mailto:accessibility@inetconnector.com">accessibility@inetconnector.com</a> · <a href="mailto:kontakt@inetconnector.com">kontakt@inetconnector.com</a><br />
+      <h2 data-i18n="bfsg_s3_h2">3. Barriere melden (Feedback-Mechanismus)</h2>
+      <p data-i18n="bfsg_s3_p"><strong>E-Mail:</strong> <a href="mailto:accessibility@inetconnector.com">accessibility@inetconnector.com</a> · <a href="mailto:kontakt@inetconnector.com">kontakt@inetconnector.com</a><br />
       <strong>Telefon:</strong> +49 (0) 931 2078432<br />
       <strong>Postanschrift:</strong> InetConnector.com — Herbert Daniel Frede, Bismarckstraße 6, 97209 Veitshöchheim</p>
     </div>
 
     <div class="card">
-      <h2>4. Zuständige Marktüberwachungsbehörde &amp; Schlichtungsstelle</h2>
-      <p><strong>Marktüberwachungsstelle (BFSG):</strong> Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF), c/o Ministerium für Arbeit, Soziales, Gesundheit und Gleichstellung Sachsen-Anhalt, Postfach 39 11 55, 39135 Magdeburg · Telefon: +49 391 567 4530 · <a href="mailto:MLBF@ms.sachsen-anhalt.de">MLBF@ms.sachsen-anhalt.de</a>.</p>
-      <p><strong>Schlichtungsstelle BGG (§ 16 BGG):</strong> Mauerstraße 53, 10117 Berlin · <a href="https://www.schlichtungsstelle-bgg.de" target="_blank" rel="noopener">www.schlichtungsstelle-bgg.de</a>.</p>
+      <h2 data-i18n="bfsg_s4_h2">4. Zuständige Marktüberwachungsbehörde &amp; Schlichtungsstelle</h2>
+      <p data-i18n="bfsg_s4_p1"><strong>Marktüberwachungsstelle (BFSG):</strong> Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF), c/o Ministerium für Arbeit, Soziales, Gesundheit und Gleichstellung Sachsen-Anhalt, Postfach 39 11 55, 39135 Magdeburg · Telefon: +49 391 567 4530 · <a href="mailto:MLBF@ms.sachsen-anhalt.de">MLBF@ms.sachsen-anhalt.de</a>.</p>
+      <p data-i18n="bfsg_s4_p2"><strong>Schlichtungsstelle BGG (§ 16 BGG):</strong> Mauerstraße 53, 10117 Berlin · <a href="https://www.schlichtungsstelle-bgg.de" target="_blank" rel="noopener">www.schlichtungsstelle-bgg.de</a>.</p>
     </div>
   </main>
   <footer>
-    <span>© 2026 InetConnector.com — Herbert Daniel Frede</span>
-    <span><a href="/impressum.html">Impressum</a> · <a href="/privacy.html">Datenschutz</a> · <a href="/terms.html">AGB</a> · <a href="/cra/">EU CRA</a> · <a href="/kuendigung.html">Kündigung</a></span>
+    <span translate="no">© 2026 InetConnector.com — Herbert Daniel Frede · <span data-i18n="footer_rights">Alle Rechte vorbehalten.</span></span>
+    <span><a href="/impressum.html" data-i18n="nav_impressum">Impressum</a> · <a href="/privacy.html" data-i18n="nav_privacy">Datenschutz</a> · <a href="/terms.html" data-i18n="nav_terms">AGB</a> · <a href="/cra/" data-i18n="nav_cra_sbom">EU CRA &amp; SBOMs</a> · <a href="/kuendigung.html" data-i18n="nav_cancellation">Kündigung</a></span>
   </footer>
+  <script src="/portal-core.js?v=5.4"></script>
+  <script src="/portal.js?v=5.3"></script>
 </body>
 </html>

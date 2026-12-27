@@ -10,18 +10,23 @@
     body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0f172a; color:#e2e8f0; line-height:1.65; }
     main { max-width:940px; margin:0 auto; padding:40px 20px 72px; }
     a { color:#38bdf8; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .lang-btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:6px 12px; cursor:pointer; font-size:13px; }
     .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:22px 24px; margin-top:18px; }
     footer { max-width:940px; margin:0 auto; padding:20px; border-top:1px solid #334155; font-size:13px; color:#94a3b8; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
   </style>
 </head>
 <body>
   <main>
-    <p><a href="/">← Zurück zu InetConnector.com</a> · <a href="/cra/">EU CRA Hub</a></p>
-    <h1>Sicherheitsmeldungen (Advisories) &amp; EU CRA Art. 14</h1>
+    <div class="top-bar">
+      <p data-i18n="adv_nav"><a href="/">← Zurück zu InetConnector.com</a> · <a href="/cra/">EU CRA Hub</a></p>
+      <button id="lang-toggle-btn" class="lang-btn" onclick="toggleLanguage()">🇬🇧 English</button>
+    </div>
+    <h1 data-i18n="adv_h1">Sicherheitsmeldungen (Advisories) &amp; EU CRA Art. 14</h1>
     <div class="card">
-      <h2>Aktueller Status (25.12.2026)</h2>
-      <p>Aktuell liegen <strong>0 bekannte aktiv ausgenutzte oder unbehobene kritische Schwachstellen</strong> in den ausgelieferten ComputeMesh-Paketen (v1.2.193) und den InetConnector.com-Diensten vor.</p>
-      <ul>
+      <h2 data-i18n="adv_s1_h2">Aktueller Status (25.12.2026)</h2>
+      <p data-i18n="adv_s1_p">Aktuell liegen <strong>0 bekannte aktiv ausgenutzte oder unbehobene kritische Schwachstellen</strong> in den ausgelieferten ComputeMesh-Paketen (v1.2.193) und den InetConnector.com-Diensten vor.</p>
+      <ul translate="no">
         <li><strong>OpenVEX 0.2.0 Feed:</strong> <a href="/security/vex.json">/security/vex.json</a></li>
         <li><strong>CSAF 2.0 Metadata:</strong> <a href="/.well-known/csaf/provider-metadata.json">/.well-known/csaf/provider-metadata.json</a></li>
         <li><strong>RFC 9116 security.txt:</strong> <a href="/.well-known/security.txt">/.well-known/security.txt</a></li>
@@ -29,13 +34,15 @@
       </ul>
     </div>
     <div class="card">
-      <h2>Schwachstelle melden (CVD &amp; Art. 14 CRA Fristen)</h2>
-      <p>Bitte melden Sie Sicherheitslücken vertraulich an <a href="mailto:security@inetconnector.com">security@inetconnector.com</a> (Deutsch / Englisch). Gemäß <strong>Art. 14 VO (EU) 2024/2847 (CRA)</strong> erfolgt bei aktiv ausgenutzten Schwachstellen oder schwerwiegenden Vorfällen eine Frühwarnung an BSI/ENISA binnen <strong>24 Stunden</strong>, die formelle Meldung binnen <strong>72 Stunden</strong> sowie der Abschlussbericht binnen <strong>14 Tagen</strong> nach Patch-Verfügbarkeit samt unverzüglicher Nutzerbenachrichtigung.</p>
+      <h2 data-i18n="adv_s2_h2">Schwachstelle melden (CVD &amp; Art. 14 CRA Fristen)</h2>
+      <p data-i18n="adv_s2_p">Bitte melden Sie Sicherheitslücken vertraulich an <a href="mailto:security@inetconnector.com">security@inetconnector.com</a> (Deutsch / Englisch). Gemäß <strong>Art. 14 VO (EU) 2024/2847 (CRA)</strong> erfolgt bei aktiv ausgenutzten Schwachstellen oder schwerwiegenden Vorfällen eine Frühwarnung an BSI/ENISA binnen <strong>24 Stunden</strong>, die formelle Meldung binnen <strong>72 Stunden</strong> sowie der Abschlussbericht binnen <strong>14 Tagen</strong> nach Patch-Verfügbarkeit samt unverzüglicher Nutzerbenachrichtigung.</p>
     </div>
   </main>
   <footer>
-    <span>© 2026 InetConnector.com — Herbert Daniel Frede</span>
-    <span><a href="/impressum.html">Impressum</a> · <a href="/privacy.html">Datenschutz</a> · <a href="/barrierefreiheit.html">Barrierefreiheit (BFSG)</a> · <a href="/kuendigung.html">Kündigung</a></span>
+    <span translate="no">© 2026 InetConnector.com — Herbert Daniel Frede · <span data-i18n="footer_rights">Alle Rechte vorbehalten.</span></span>
+    <span><a href="/impressum.html" data-i18n="nav_impressum">Impressum</a> · <a href="/privacy.html" data-i18n="nav_privacy">Datenschutz</a> · <a href="/barrierefreiheit.html" data-i18n="nav_accessibility">Barrierefreiheit (BFSG)</a> · <a href="/kuendigung.html" data-i18n="nav_cancellation">Kündigung</a></span>
   </footer>
+  <script src="/portal-core.js?v=5.4"></script>
+  <script src="/portal.js?v=5.3"></script>
 </body>
 </html>

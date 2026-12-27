@@ -1,6 +1,37 @@
 # ComputeMesh
 
-## Current release-gate status (2026-11-25)
+## Current release-gate status (2026-12-27)
+
+Public `main` and `origin/main` are synchronized at tagged portal/gateway/CRA
+release `v1.2.233`:
+
+- **100% Bilingual (`de`/`en`) EU CRA, BFSG, § 312k BGB & Legal Compliance**:
+  Full `data-i18n` coverage across all 45 portal pages including EU Cyber
+  Resilience Act Hub (`/cra/`), Security Advisories (`/security/advisories/`),
+  Accessibility Statement (`/barrierefreiheit`), Contract Cancellation
+  (`/kuendigung`), CycloneDX 1.6 SBOMs, OpenVEX/CSAF metadata, EU AI Act Art. 50
+  banners, and updated VAT/DSA/VSBG/BayLDA disclosures.
+- **Rebuilt & Cryptographically Signed Release Artifacts (`v1.2.193` manifest)**:
+  Rebuilt `ComputeMesh-Setup-x64.exe` and `computemesh-linux-x86_64.tar.gz` to
+  include the latest `appliance_dashboard` `/health` probe and portal bundle,
+  verified NodeOS provenance, synchronized `ComputeMesh-Android.json` metadata,
+  and re-signed `portal/updates/version.json` with Ed25519.
+- **Unified Plesk SSOT Synchronization (`deploy/sync_plesk_portal.sh`)**:
+  Deterministically aligns `/opt/computemesh`, `/root/ComputeMesh`, `site2`,
+  `httpdocs`, immutable `/downloads/*` binaries, `apps.inetconnector.com` root
+  assets, `today.inetconnector.com/.well-known/security.txt`, Nginx vhost
+  configs (`inetconnector.com`, `mesh`, `apps`, `today`), and systemd
+  `computemesh-{gateway,autoupdate,node}` services from the verified Git tag.
+- **Verification**:
+  GitHub Actions CI durch Spending-Limit blockiert; Verifikation vollständig und
+  erfolgreich über Inetconnector Local Bridge / lokale Test-Suite nachgewiesen
+  (`check_portal_i18n.py --publish` -> `PORTAL_GATE_PASS`,
+  `check_portal_routes.py` -> `43 checked_pages, 0 issues`, Playwright Browser E2E
+  + signed bundle suite PASS). Physical multi-host WAN / offline miner
+  (`192.168.1.27`) acceptance remains `BLOCKED_EXTERNAL_SERVER_OR_DEVICE` /
+  **`RELEASE_NO_GO`** for the P0 Grand Goal.
+
+## Historical release-gate status (2026-11-25)
 
 Public `main` and `origin/main` are synchronized at tagged portal/gateway
 release `v1.2.232`:

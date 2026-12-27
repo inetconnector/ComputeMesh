@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /psyclock/checkout.html
+
+Sitemap: https://apps.inetconnector.com/sitemap.xml
+Sitemap: https://apps.inetconnector.com/psyclock/sitemap.xml

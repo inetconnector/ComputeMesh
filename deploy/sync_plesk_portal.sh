@@ -9,8 +9,11 @@
 set -euo pipefail
 
 REPO_DIR="/opt/computemesh"
+RUNTIME_DIR="/root/ComputeMesh"
 SITE2_DIR="/var/www/vhosts/inetconnector.com/site2"
 HTTPDOCS_DIR="/var/www/vhosts/inetconnector.com/httpdocs"
+APPS_DIR="/var/www/vhosts/inetconnector.com/apps.inetconnector.com"
+TODAY_DIR="/var/www/vhosts/inetconnector.com/today.inetconnector.com"
 PLESK_USER="inetconnector"
 PLESK_GROUP="psacln"
 PLESK_WEBROOT_GROUP="psaserv"
@@ -54,8 +57,11 @@ if ! git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null; then
   exit 1
 fi
 
-echo "[1/6] Checking out verified release tag (${RELEASE_TAG})..."
+echo "[1/8] Checking out verified release tag (${RELEASE_TAG})..."
+git reset --hard
+git clean -fd -e portal/downloads
 git checkout "refs/tags/${RELEASE_TAG}"
+git reset --hard "refs/tags/${RELEASE_TAG}"
 
 PORTAL_SRC="${REPO_DIR}/portal"
 if [ ! -d "${PORTAL_SRC}" ]; then
@@ -222,8 +228,94 @@ find "${SITE2_DIR}/downloads" "${HTTPDOCS_DIR}/downloads" -type f -exec chmod 06
 chown "${PLESK_USER}:${PLESK_WEBROOT_GROUP}" "${SITE2_DIR}" "${HTTPDOCS_DIR}"
 chmod 0750 "${SITE2_DIR}" "${HTTPDOCS_DIR}"
 
-# 6. Restart services with strict exit code checking
-echo "[5/7] Restarting backend services..."
+# 6. Synchronize companion subdomain static assets, Nginx vhost configs & runtime tree
+echo "[5/8] Synchronizing subdomain assets, Nginx vhost configs & /root/ComputeMesh runtime..."
+if [ -d "${REPO_DIR}/infra/subdomains/apps" ] && [ -d "${APPS_DIR}" ]; then
+  # Copy root portal assets for apps.inetconnector.com WITHOUT --delete so sub-app directories remain untouched.
+  rsync -rlptDv --no-perms --no-owner --no-group \
+    --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+    --exclude='vhost_nginx.conf' \
+    --exclude='security.txt' \
+    "${REPO_DIR}/infra/subdomains/apps/" "${APPS_DIR}/"
+  mkdir -p "${APPS_DIR}/.well-known"
+  if [ -f "${REPO_DIR}/infra/subdomains/apps/security.txt" ]; then
+    tr -d '\r' < "${REPO_DIR}/infra/subdomains/apps/security.txt" > "${APPS_DIR}/.well-known/security.txt"
+  fi
+  chown -R "${PLESK_USER}:${PLESK_GROUP}" "${APPS_DIR}/.well-known"
+  for f in "${REPO_DIR}/infra/subdomains/apps"/*; do
+    bn="$(basename "$f")"
+    if [ "$bn" != "vhost_nginx.conf" ] && [ "$bn" != "security.txt" ] && [ -e "${APPS_DIR}/${bn}" ]; then
+      chown "${PLESK_USER}:${PLESK_GROUP}" "${APPS_DIR}/${bn}"
+    fi
+  done
+  chown "${PLESK_USER}:${PLESK_WEBROOT_GROUP}" "${APPS_DIR}"
+  chmod 0711 "${APPS_DIR}"
+fi
+
+if [ -f "${REPO_DIR}/infra/subdomains/today/security.txt" ] && [ -d "${TODAY_DIR}" ]; then
+  mkdir -p "${TODAY_DIR}/.well-known"
+  tr -d '\r' < "${REPO_DIR}/infra/subdomains/today/security.txt" > "${TODAY_DIR}/.well-known/security.txt"
+  chown -R "${PLESK_USER}:${PLESK_GROUP}" "${TODAY_DIR}/.well-known"
+  chmod 0755 "${TODAY_DIR}/.well-known"
+  chmod 0644 "${TODAY_DIR}/.well-known/security.txt"
+fi
+
+if [ "$EUID" -eq 0 ]; then
+  if [ -d "${RUNTIME_DIR}" ]; then
+    rsync -rlptDv --delete \
+      --exclude='.git' \
+      --exclude='.venv' \
+      --exclude='venv' \
+      --exclude='data' \
+      --exclude='logs' \
+      --exclude='state' \
+      --exclude='portal/downloads' \
+      --exclude='services/mcp/dynamic' \
+      --exclude='__pycache__' \
+      --exclude='*.pyc' \
+      --exclude='*.db' \
+      --exclude='*.db-*' \
+      --exclude='*.sqlite3*' \
+      "${REPO_DIR}/" "${RUNTIME_DIR}/"
+  fi
+
+  MANIFEST_VER="$(python3 -c 'import json; print(json.load(open("'"${PORTAL_SRC}/updates/version.json"'"))["version"])' 2>/dev/null || echo "1.2.193")"
+  if [ -d /etc/systemd/system/computemesh-autoupdate.service.d ]; then
+    cat > /etc/systemd/system/computemesh-autoupdate.service.d/30-version-1221.conf <<EOF
+[Service]
+WorkingDirectory=/root/ComputeMesh
+ExecStart=
+ExecStart=/root/ComputeMesh/.venv/bin/python services/updater/auto_updater.py --daemon --interval 300 --version ${MANIFEST_VER}
+Restart=always
+RestartSec=30
+EOF
+    systemctl daemon-reload
+  fi
+
+  for vdom in inetconnector.com mesh.inetconnector.com; do
+    if [ -d "/var/www/vhosts/system/${vdom}/conf" ]; then
+      tr -d '\r' < "${PORTAL_SRC}/vhost_nginx.conf" > "/var/www/vhosts/system/${vdom}/conf/vhost_nginx.conf"
+    fi
+  done
+  if [ -f "${REPO_DIR}/infra/subdomains/apps/vhost_nginx.conf" ] && [ -d /var/www/vhosts/system/apps.inetconnector.com/conf ]; then
+    NEED_APPS_RECONF=0
+    if [ ! -f /var/www/vhosts/system/apps.inetconnector.com/conf/vhost_nginx.conf ]; then
+      NEED_APPS_RECONF=1
+    fi
+    tr -d '\r' < "${REPO_DIR}/infra/subdomains/apps/vhost_nginx.conf" > /var/www/vhosts/system/apps.inetconnector.com/conf/vhost_nginx.conf
+    if [ "${NEED_APPS_RECONF}" -eq 1 ] && command -v plesk >/dev/null 2>&1; then
+      plesk sbin httpdmng --reconfigure-domain apps.inetconnector.com || true
+    fi
+  fi
+  if [ -f "${REPO_DIR}/infra/subdomains/today/vhost_nginx.conf" ] && [ -d /var/www/vhosts/system/today.inetconnector.com/conf ]; then
+    tr -d '\r' < "${REPO_DIR}/infra/subdomains/today/vhost_nginx.conf" > /var/www/vhosts/system/today.inetconnector.com/conf/vhost_nginx.conf
+  fi
+  nginx -t
+  systemctl reload nginx
+fi
+
+# 7. Restart services with strict exit code checking
+echo "[6/8] Restarting backend services..."
 if [ "$EUID" -eq 0 ]; then
   if ! systemctl restart computemesh-gateway.service; then
     echo "Error: Failed to restart computemesh-gateway.service"
@@ -232,13 +324,18 @@ if [ "$EUID" -eq 0 ]; then
   if ! systemctl restart computemesh-autoupdate.service; then
     echo "Warning: Failed to restart computemesh-autoupdate.service"
   fi
+  if systemctl list-unit-files computemesh-node.service >/dev/null 2>&1; then
+    if ! systemctl restart computemesh-node.service; then
+      echo "Warning: Failed to restart computemesh-node.service"
+    fi
+  fi
   echo "Backend services refreshed successfully."
 else
   echo "Notice: Non-root execution. Skipping systemctl reload."
 fi
 
-# 7. Local gateway health verification (fail-closed)
-echo "[6/7] Verifying local gateway health..."
+# 8. Local gateway health verification (fail-closed)
+echo "[7/8] Verifying local gateway health..."
 if command -v curl >/dev/null 2>&1; then
   HEALTH_STATUS="000"
   for retry in {1..15}; do
@@ -255,8 +352,8 @@ if command -v curl >/dev/null 2>&1; then
   echo "Local Gateway Health HTTP Code: ${HEALTH_STATUS} [OK]"
 fi
 
-# 8. Public endpoint verification (fail-closed)
-echo "[7/7] Verifying public endpoint HTTP status codes..."
+# 9. Public endpoint verification (fail-closed)
+echo "[8/8] Verifying public endpoint HTTP status codes..."
 if command -v curl >/dev/null 2>&1; then
   for url in \
     "https://mesh.inetconnector.com" \
@@ -266,7 +363,14 @@ if command -v curl >/dev/null 2>&1; then
     "https://inetconnector.com/openai-alternative-dsgvo" \
     "https://inetconnector.com/gpu-vermieten" \
     "https://inetconnector.com/modelle" \
+    "https://inetconnector.com/cra/" \
+    "https://inetconnector.com/barrierefreiheit" \
+    "https://inetconnector.com/kuendigung" \
+    "https://inetconnector.com/.well-known/security.txt" \
     "https://inetconnector.com/sitemap.xml" \
+    "https://apps.inetconnector.com/" \
+    "https://apps.inetconnector.com/.well-known/security.txt" \
+    "https://today.inetconnector.com/.well-known/security.txt" \
     "https://ai.inetconnector.com"; do
     code=$(curl -s -o /dev/null -w "%{http_code}" -L "$url" || echo "000")
     if [ "$code" != "200" ] && [ "$code" != "301" ] && [ "$code" != "302" ]; then
