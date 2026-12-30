@@ -762,6 +762,12 @@ exec /usr/bin/chromium \
   --disable-features=Translate \
   --autoplay-policy=no-user-gesture-required \
   --no-sandbox \
+  --disable-gpu \
+  --disable-gpu-compositing \
+  --disable-software-rasterizer \
+  --disable-dev-shm-usage \
+  --renderer-process-limit=1 \
+  --js-flags=--max-old-space-size=128 \
   --disable-gpu-sandbox \
   "$dashboard_url"
 """,
@@ -796,18 +802,58 @@ WantedBy=multi-user.target
             encoding="utf-8",
         )
 
-        # Install Graphical Fullscreen Kiosk Service
+        # Pin Xorg strictly to /dev/fb0 (fbdev) so the kiosk NEVER locks up multi-GPU AMD/NVIDIA compute cards
+        xorg_conf_d = CHROOT_DIR / "etc" / "X11" / "xorg.conf.d"
+        xorg_conf_d.mkdir(parents=True, exist_ok=True)
+        (xorg_conf_d / "10-computemesh-fbdev.conf").write_text(
+            'Section "Device"\n    Identifier "ComputeMeshFB"\n    Driver "fbdev"\n    Option "fbdev" "/dev/fb0"\nEndSection\n',
+            encoding="utf-8",
+        )
+        # Disable AMD runtime PM suspend to prevent ttm_bo_evict OOM kernel panics on low-RAM multi-GPU rigs
+        modprobe_d = CHROOT_DIR / "etc" / "modprobe.d"
+        modprobe_d.mkdir(parents=True, exist_ok=True)
+        (modprobe_d / "99-computemesh-amdgpu-no-runpm.conf").write_text(
+            "options amdgpu runpm=0\noptions radeon runpm=0\n",
+            encoding="utf-8",
+        )
+        udev_d = CHROOT_DIR / "etc" / "udev" / "rules.d"
+        udev_d.mkdir(parents=True, exist_ok=True)
+        (udev_d / "99-computemesh-amdgpu-no-runpm.rules").write_text(
+            'ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x1002", ATTR{power/control}="on"\n',
+            encoding="utf-8",
+        )
+        amdgpu_guard = CHROOT_DIR / "etc" / "systemd" / "system" / "computemesh-amdgpu-pm-guard.service"
+        amdgpu_guard.write_text(
+            """[Unit]
+Description=Prevent AMD multi-GPU runtime suspend VRAM eviction OOM panic
+DefaultDependencies=no
+After=local-fs.target systemd-udevd.service
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for d in /sys/bus/pci/devices/*/power/control; do echo on > "$d" 2>/dev/null || true; done'
+
+[Install]
+WantedBy=sysinit.target multi-user.target
+""",
+            encoding="utf-8",
+        )
+
+        # Install Graphical Fullscreen Kiosk Service (Zero-Freeze fbdev + CPU-only Chromium)
         kiosk_unit = CHROOT_DIR / "etc" / "systemd" / "system" / "computemesh-kiosk.service"
         kiosk_unit.write_text(
             """[Unit]
 Description=ComputeMesh Graphical Fullscreen Kiosk Dashboard
-After=computemesh-appliance.service
+After=computemesh-appliance.service computemesh-amdgpu-pm-guard.service
 Wants=computemesh-appliance.service
 
 [Service]
 Type=simple
 User=root
 Environment=DISPLAY=:0
+MemoryMax=640M
 ExecStart=/usr/bin/xinit /opt/computemesh/bin/start-kiosk.sh -- :0 vt7 -nocursor
 Restart=always
 RestartSec=5
@@ -894,6 +940,7 @@ WantedBy=multi-user.target
         chroot_exec("systemctl enable computemesh-node-preflight.service")
         chroot_exec("systemctl enable computemesh-node-heartbeat.service")
         chroot_exec("systemctl enable computemesh-appliance.service")
+        chroot_exec("systemctl enable computemesh-amdgpu-pm-guard.service")
         chroot_exec("systemctl enable computemesh-kiosk.service")
         chroot_exec("systemctl enable computemesh-console.service")
         chroot_exec("systemctl enable computemesh-node.service")
@@ -974,7 +1021,7 @@ TIMEOUT 30
 LABEL computemesh
   MENU LABEL ^ComputeMesh NodeOS Live (AMD / NVIDIA Multi-GPU)
   KERNEL /boot/vmlinuz
-  APPEND initrd=/boot/initrd.img boot=live components quiet splash console=tty0 console=ttyS0,115200n8 systemd.show_status=1 computemesh.autostart=1 persistence persistence-label=persistence live-media-timeout=8
+  APPEND initrd=/boot/initrd.img boot=live components quiet splash amdgpu.runpm=0 radeon.runpm=0 console=tty0 console=ttyS0,115200n8 systemd.show_status=1 computemesh.autostart=1 persistence persistence-label=persistence live-media-timeout=8
 """,
         encoding="utf-8",
     )
@@ -1004,12 +1051,12 @@ elif search --no-floppy --set=root --file /boot/vmlinuz; then
 fi
 
 menuentry "ComputeMesh NodeOS (AMD / NVIDIA Native Multi-GPU)" {
-    linux /boot/vmlinuz boot=live components quiet splash console=tty0 console=ttyS0,115200n8 systemd.show_status=1 computemesh.autostart=1 persistence persistence-label=persistence live-media-timeout=8
+    linux /boot/vmlinuz boot=live components quiet splash amdgpu.runpm=0 radeon.runpm=0 console=tty0 console=ttyS0,115200n8 systemd.show_status=1 computemesh.autostart=1 persistence persistence-label=persistence live-media-timeout=8
     initrd /boot/initrd.img
 }
 
 menuentry "ComputeMesh NodeOS (Debug / Verbose Console)" {
-    linux /boot/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 systemd.show_status=1 computemesh.autostart=1 persistence persistence-label=persistence live-media-timeout=8
+    linux /boot/vmlinuz boot=live components amdgpu.runpm=0 radeon.runpm=0 console=tty0 console=ttyS0,115200n8 systemd.show_status=1 computemesh.autostart=1 persistence persistence-label=persistence live-media-timeout=8
     initrd /boot/initrd.img
 }
 """

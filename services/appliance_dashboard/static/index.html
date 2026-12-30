@@ -19,27 +19,24 @@
       }
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #131314;
-      --bg-surface: #1e1f20;
-      --bg-card: #1e1f20;
-      --bg-card-hover: #282a2c;
-      --border-color: rgba(255, 255, 255, 0.08);
+      --bg-base: #0f1115;
+      --bg-surface: #171a21;
+      --bg-card: #1c2029;
+      --bg-card-hover: #232936;
+      --border-color: rgba(255, 255, 255, 0.09);
       --border-bright: #8ab4f8;
       --accent-cyan: #00E5FF;
       --accent-blue: #8ab4f8;
-      --accent-emerald: #81c995;
-      --accent-amber: #fdd663;
-      --accent-rose: #f28b82;
-      --text-main: #f1f3f4;
-      --text-dim: #9aa0a6;
-      --font-main: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', Consolas, monospace;
-      --font-heading: 'Google Sans', 'Inter', sans-serif;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f87171;
+      --text-main: #f3f4f6;
+      --text-dim: #9ca3af;
+      --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, 'DejaVu Sans Mono', Consolas, monospace;
+      --font-heading: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
     }
     *, *:before, *:after { box-sizing: border-box; margin: 0; padding: 0; }
     html.is-windows .linux-only,
@@ -50,6 +47,7 @@
       display: none !important;
     }
     html, body {
+      background: radial-gradient(circle at top right, #182334 0%, var(--bg-base) 52%);
       background-color: var(--bg-base);
       color: var(--text-main);
       font-family: var(--font-main);
