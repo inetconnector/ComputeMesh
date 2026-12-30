@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:cebc09b4-9f5c-4295-a434-e3d006c8f73f",
-  "version": 1,
+  "version": 2,
   "metadata": {
-    "timestamp": "2026-12-25T12:35:45Z",
+    "timestamp": "2026-12-30T17:42:47Z",
     "component": {
       "type": "application",
       "name": "InetConnector.com / ComputeMesh Suite",
@@ -152,6 +152,24 @@
         {
           "name": "artifact:filename",
           "value": "computemesh-nodeos-x86_64.iso"
+        },
+        {
+          "name": "git_commit",
+          "value": "088d10c690a6348d66492d2fe61c14e15cc34a15"
+        },
+        {
+          "name": "artifact:iso_sha256",
+          "value": "3ce7d8788381b97385faf9401353c076723667a4dd589eddc786612054d5fc2d"
+        },
+        {
+          "name": "artifact:img_xz_sha256",
+          "value": "8dad8ac4039cfe5c1c2c473068567e723c3b325a7c022ac3e733384fb4e34aee"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ce7d8788381b97385faf9401353c076723667a4dd589eddc786612054d5fc2d"
         }
       ]
     }
