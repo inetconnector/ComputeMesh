@@ -2,15 +2,15 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:c63621bb-3ae6-471d-9e20-9b3eea823e67",
-  "version": 3,
+  "version": 4,
   "metadata": {
-    "timestamp": "2026-12-30T19:32:08Z",
+    "timestamp": "2026-12-30T22:44:10Z",
     "component": {
       "type": "application",
       "name": "computemesh-nodeos-community",
       "description": "ComputeMesh NodeOS Community Image (ISO/IMG.XZ)",
-      "version": "1.2.194",
-      "purl": "pkg:generic/computemesh-nodeos-community@1.2.194",
+      "version": "1.2.195",
+      "purl": "pkg:generic/computemesh-nodeos-community@1.2.195",
       "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
       "licenses": [
         {
@@ -36,21 +36,21 @@
         },
         {
           "name": "git_commit",
-          "value": "82cb1e3d8f0dd28b165715b09cbaea718749f642"
+          "value": "9f76cf43597e8fac800c74ed187177fe4eca0416"
         },
         {
           "name": "artifact:iso_sha256",
-          "value": "a7b8031d4030a76888569dbcc13dd01bb8bf2acf2d0c340eee473bdffd0aa501"
+          "value": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
         },
         {
           "name": "artifact:img_xz_sha256",
-          "value": "2a095bdaaea2d2b47fcf0b1529d265df6a5863815ab2ac9d777dfe9fcb3c280d"
+          "value": "f053f3dc2e667e47b6025be8e466d149369d1f0d1777f7a44b3812e75aac0a6b"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a7b8031d4030a76888569dbcc13dd01bb8bf2acf2d0c340eee473bdffd0aa501"
+          "content": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
         }
       ]
     },
@@ -82,33 +82,33 @@
     {
       "type": "file",
       "name": "computemesh-nodeos-x86_64.iso",
-      "version": "1.2.194",
+      "version": "1.2.195",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a7b8031d4030a76888569dbcc13dd01bb8bf2acf2d0c340eee473bdffd0aa501"
+          "content": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
         }
       ]
     },
     {
       "type": "file",
       "name": "computemesh-nodeos-x86_64.img.xz",
-      "version": "1.2.194",
+      "version": "1.2.195",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2a095bdaaea2d2b47fcf0b1529d265df6a5863815ab2ac9d777dfe9fcb3c280d"
+          "content": "f053f3dc2e667e47b6025be8e466d149369d1f0d1777f7a44b3812e75aac0a6b"
         }
       ]
     },
     {
       "type": "file",
       "name": "computemesh-nodeos-runtime-x86_64.tar.gz",
-      "version": "1.2.194",
+      "version": "1.2.195",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "88e8fc7eb58578a11a601b5f2b3e1529039fa026ac4aba0183ae07a97840d2f9"
+          "content": "36359b6be76d6f2d68fe5717a43519aeff101569d7c4867cfd9b375fb3508fe0"
         }
       ]
     }

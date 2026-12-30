@@ -1,6 +1,6 @@
 {
-  "version": "1.2.194",
-  "release_date": "2026-12-30T19:32:08.396015+00:00",
+  "version": "1.2.195",
+  "release_date": "2026-12-30T22:44:10.396610+00:00",
   "min_compatible_version": "1.0.0",
   "public_key": "0f559b72426bc24e12bd67790af054b2dba713bf0deb1bcc2faf0dfa1200f2bc",
   "platforms": {
@@ -19,20 +19,20 @@
     "nodeos-iso": {
       "filename": "computemesh-nodeos-x86_64.iso",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-nodeos-x86_64.iso",
-      "sha256": "a7b8031d4030a76888569dbcc13dd01bb8bf2acf2d0c340eee473bdffd0aa501",
+      "sha256": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e",
       "size_bytes": 854589440
     },
     "nodeos-img": {
       "filename": "computemesh-nodeos-x86_64.img.xz",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-nodeos-x86_64.img.xz",
-      "sha256": "2a095bdaaea2d2b47fcf0b1529d265df6a5863815ab2ac9d777dfe9fcb3c280d",
-      "size_bytes": 838280456
+      "sha256": "f053f3dc2e667e47b6025be8e466d149369d1f0d1777f7a44b3812e75aac0a6b",
+      "size_bytes": 838287284
     },
     "nodeos-runtime-x64": {
       "filename": "computemesh-nodeos-runtime-x86_64.tar.gz",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-nodeos-runtime-x86_64.tar.gz",
-      "sha256": "88e8fc7eb58578a11a601b5f2b3e1529039fa026ac4aba0183ae07a97840d2f9",
-      "size_bytes": 82061346
+      "sha256": "36359b6be76d6f2d68fe5717a43519aeff101569d7c4867cfd9b375fb3508fe0",
+      "size_bytes": 82064712
     },
     "installer-script": {
       "filename": "install.sh",
@@ -59,5 +59,5 @@
       "size_bytes": 781
     }
   },
-  "signature": "7d9d825c3d5e9e066c54bb22750e4db4eeb43630ec4b389477a0b67d5b5433f112ea0cc9cd85d7106f3090269acd9bbdd0dee10e4cabad019db7c6ec827e080a"
+  "signature": "4a26d798a936892476a0a1fc0236a4df7f175b14cc3826bedd7228b490d86a1dbd02828a902d25a2921e5bac7a86712946df04d79350f68bf48a201f749f9c0f"
 }
