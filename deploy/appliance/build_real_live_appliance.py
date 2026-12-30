@@ -507,7 +507,8 @@ deb http://security.debian.org/debian-security trixie-security main contrib non-
         chroot_exec("apt-get update")
         chroot_exec(
             "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "
-            "linux-image-amd64 live-boot live-config systemd-timesyncd systemd-resolved openssh-server firmware-amd-graphics firmware-misc-nonfree "
+            "linux-image-amd64 live-boot live-config systemd-timesyncd systemd-resolved openssh-server "
+            "unattended-upgrades nftables firmware-amd-graphics firmware-misc-nonfree "
             "nvidia-driver "
             "fdisk gdisk parted efibootmgr dosfstools "
             "xserver-xorg-core xserver-xorg-video-all xserver-xorg-input-libinput xserver-xorg-input-evdev "
@@ -520,9 +521,98 @@ deb http://security.debian.org/debian-security trixie-security main contrib non-
         ssh_config = CHROOT_DIR / "etc" / "ssh" / "sshd_config.d" / "live.conf"
         ssh_config.parent.mkdir(parents=True, exist_ok=True)
         ssh_config.write_text(
-            "PermitRootLogin prohibit-password\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n",
+            "PermitRootLogin prohibit-password\n"
+            "PubkeyAuthentication yes\n"
+            "PasswordAuthentication no\n"
+            "PermitEmptyPasswords no\n"
+            "KbdInteractiveAuthentication no\n"
+            "ChallengeResponseAuthentication no\n"
+            "X11Forwarding no\n"
+            "MaxAuthTries 3\n"
+            "LoginGraceTime 30\n",
             encoding="utf-8",
         )
+
+        # Defense-in-depth Debian unattended security upgrades, kernel sysctl hardening & LAN-only nftables firewall
+        apt_conf_d = CHROOT_DIR / "etc" / "apt" / "apt.conf.d"
+        apt_conf_d.mkdir(parents=True, exist_ok=True)
+        (apt_conf_d / "50unattended-upgrades").write_text(
+            'Unattended-Upgrade::Origins-Pattern {\n'
+            '        "origin=Debian,codename=${distro_codename},label=Debian";\n'
+            '        "origin=Debian,codename=${distro_codename},label=Debian-Security";\n'
+            '        "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";\n'
+            '        "origin=Debian,codename=${distro_codename}-updates";\n'
+            '};\n'
+            'Unattended-Upgrade::AutoFixInterruptedDpkg "true";\n'
+            'Unattended-Upgrade::MinimalSteps "true";\n'
+            'Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";\n'
+            'Unattended-Upgrade::Remove-Unused-Dependencies "true";\n'
+            'Unattended-Upgrade::Automatic-Reboot "false";\n'
+            'Unattended-Upgrade::SyslogEnable "true";\n',
+            encoding="utf-8",
+        )
+        (apt_conf_d / "20auto-upgrades").write_text(
+            'APT::Periodic::Update-Package-Lists "1";\n'
+            'APT::Periodic::Download-Upgradeable-Packages "1";\n'
+            'APT::Periodic::AutocleanInterval "7";\n'
+            'APT::Periodic::Unattended-Upgrade "1";\n',
+            encoding="utf-8",
+        )
+        sysctl_conf = CHROOT_DIR / "etc" / "sysctl.d" / "99-computemesh-security.conf"
+        sysctl_conf.parent.mkdir(parents=True, exist_ok=True)
+        sysctl_conf.write_text(
+            "net.ipv4.conf.all.rp_filter = 1\n"
+            "net.ipv4.conf.default.rp_filter = 1\n"
+            "net.ipv4.tcp_syncookies = 1\n"
+            "net.ipv4.conf.all.accept_redirects = 0\n"
+            "net.ipv4.conf.default.accept_redirects = 0\n"
+            "net.ipv4.conf.all.send_redirects = 0\n"
+            "net.ipv4.conf.default.send_redirects = 0\n"
+            "net.ipv6.conf.all.accept_redirects = 0\n"
+            "net.ipv6.conf.default.accept_redirects = 0\n"
+            "kernel.kptr_restrict = 2\n"
+            "kernel.dmesg_restrict = 1\n"
+            "kernel.yama.ptrace_scope = 1\n"
+            "fs.protected_hardlinks = 1\n"
+            "fs.protected_symlinks = 1\n"
+            "fs.suid_dumpable = 0\n",
+            encoding="utf-8",
+        )
+        nft_conf = CHROOT_DIR / "etc" / "nftables.conf"
+        nft_conf.write_text(
+            "#!/usr/sbin/nft -f\n"
+            "flush ruleset\n"
+            "table inet computemesh_filter {\n"
+            "    set lan_v4 {\n"
+            "        type ipv4_addr\n"
+            "        flags interval\n"
+            "        elements = { 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }\n"
+            "    }\n"
+            "    set lan_v6 {\n"
+            "        type ipv6_addr\n"
+            "        flags interval\n"
+            "        elements = { ::1, fe80::/10, fc00::/7 }\n"
+            "    }\n"
+            "    chain input {\n"
+            "        type filter hook input priority 0; policy drop;\n"
+            "        iif \"lo\" accept\n"
+            "        ct state established,related accept\n"
+            "        ct state invalid drop\n"
+            "        ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded } limit rate 10/second accept\n"
+            "        ip6 nexthdr ipv6-icmp accept\n"
+            "        ip saddr @lan_v4 tcp dport { 22, 8080 } accept\n"
+            "        ip6 saddr @lan_v6 tcp dport { 22, 8080 } accept\n"
+            "    }\n"
+            "    chain forward {\n"
+            "        type filter hook forward priority 0; policy drop;\n"
+            "    }\n"
+            "    chain output {\n"
+            "        type filter hook output priority 0; policy accept;\n"
+            "    }\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        os.chmod(nft_conf, 0o755)
 
         # Build the production model runtime from one immutable upstream commit.
         # Vulkan is the common backend for supported AMD and NVIDIA NodeOS GPUs.
@@ -935,6 +1025,36 @@ WantedBy=multi-user.target
         chroot_exec("chown -R computemesh:computemesh /var/lib/computemesh /etc/computemesh")
         chroot_exec("chmod 700 /var/lib/computemesh /etc/computemesh")
 
+        # Install signed Ed25519 ComputeMesh runtime & Debian security auto-updater timer
+        autoupdate_svc = CHROOT_DIR / "etc" / "systemd" / "system" / "computemesh-autoupdate.service"
+        autoupdate_svc.write_text(
+            "[Unit]\n"
+            "Description=ComputeMesh Signed Cryptographic Runtime & OS Security Auto-Updater\n"
+            "After=network-online.target\n"
+            "Wants=network-online.target\n\n"
+            "[Service]\n"
+            "Type=oneshot\n"
+            "WorkingDirectory=/opt/computemesh\n"
+            "Environment=PYTHONPATH=/opt/computemesh\n"
+            "ExecStart=/bin/sh -c '/opt/computemesh/venv/bin/python /opt/computemesh/services/updater/auto_updater.py --check-and-apply; /usr/bin/unattended-upgrade || true'\n"
+            "Nice=15\n"
+            "IOSchedulingClass=idle\n",
+            encoding="utf-8",
+        )
+        autoupdate_timer = CHROOT_DIR / "etc" / "systemd" / "system" / "computemesh-autoupdate.timer"
+        autoupdate_timer.write_text(
+            "[Unit]\n"
+            "Description=Run ComputeMesh Signed Auto-Updater & Debian Security Patching every 6 hours\n\n"
+            "[Timer]\n"
+            "OnBootSec=10min\n"
+            "OnUnitActiveSec=6h\n"
+            "RandomizedDelaySec=15min\n"
+            "Persistent=true\n\n"
+            "[Install]\n"
+            "WantedBy=timers.target\n",
+            encoding="utf-8",
+        )
+
         # Enable services in chroot
         chroot_exec("systemctl enable computemesh-mount-models.service")
         chroot_exec("systemctl enable computemesh-node-preflight.service")
@@ -944,6 +1064,10 @@ WantedBy=multi-user.target
         chroot_exec("systemctl enable computemesh-kiosk.service")
         chroot_exec("systemctl enable computemesh-console.service")
         chroot_exec("systemctl enable computemesh-node.service")
+        chroot_exec("systemctl enable computemesh-autoupdate.timer")
+        chroot_exec("systemctl enable nftables.service")
+        chroot_exec("systemctl enable apt-daily.timer")
+        chroot_exec("systemctl enable apt-daily-upgrade.timer")
         chroot_exec("systemctl enable systemd-networkd")
         chroot_exec("systemctl enable systemd-resolved")
 

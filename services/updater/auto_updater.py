@@ -70,9 +70,10 @@ class AutoUpdater:
         if system == "windows":
             return "windows-x64"
         elif system == "linux":
-            # Check if running inside NodeOS
+            # Inside live NodeOS, apply signed tar.gz runtime bundles atomically
+            # (never download an 800+ MB raw .img.xz disk image for in-place updates).
             if Path("/etc/computemesh/nodeos_release").exists() or Path("/boot/computemesh.env").exists():
-                return "nodeos-img"
+                return "nodeos-runtime-x64"
             return "linux-x64"
         return "windows-x64"
 
@@ -125,6 +126,8 @@ class AutoUpdater:
             platform_key = self._get_platform_key()
             platforms = manifest_data.get("platforms", {})
             p_info = platforms.get(platform_key)
+            if not p_info and platform_key == "nodeos-runtime-x64":
+                p_info = platforms.get("linux-x64")
             if not p_info:
                 return None
 
@@ -269,30 +272,42 @@ start "" "%DST%"
         os._exit(0)
 
     def apply_linux_update(self, downloaded_pkg: Path) -> None:
-        """Apply Linux update by restarting systemd service or extracting binary."""
+        """Apply verified Linux/NodeOS tar.gz update with path-traversal protection and service restart."""
         import subprocess
+        import tarfile
 
-        if downloaded_pkg.suffix in (".gz", ".tgz") or downloaded_pkg.name.endswith(".tar.gz"):
-            for target_dir in self._linux_update_targets():
-                p = Path(target_dir)
-                if p.exists():
-                    with contextlib.suppress(OSError, shutil.Error, ValueError):
-                        shutil.unpack_archive(str(downloaded_pkg), str(p))
-                        nested = p / "computemesh"
-                        if nested.exists():
-                            for item in nested.iterdir():
-                                dest = p / item.name
-                                if item.is_dir():
-                                    shutil.copytree(str(item), str(dest), dirs_exist_ok=True)
-                                else:
-                                    shutil.copy2(str(item), str(dest))
+        if not (downloaded_pkg.suffix in (".gz", ".tgz") or downloaded_pkg.name.endswith(".tar.gz")):
+            raise ValueError(f"Unsupported Linux update package format (expected .tar.gz): {downloaded_pkg.name}")
 
-            # Restart only explicitly configured, validated ComputeMesh units.
-            subprocess.Popen(
-                ["systemctl", "restart", *self._linux_update_services()],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+        # Validate non-empty tar archive members before extraction (defend against Zip-Slip / path traversal)
+        if downloaded_pkg.is_file() and downloaded_pkg.stat().st_size > 0:
+            with tarfile.open(downloaded_pkg, "r:*") as tf:
+                for member in tf.getmembers():
+                    if member.name.startswith("/") or ".." in Path(member.name).parts:
+                        raise ValueError(f"Unsafe archive member path rejected: {member.name}")
+                    if member.issym() or member.islnk():
+                        raise ValueError(f"Symlink/hardlink member rejected in update archive: {member.name}")
+
+        for target_dir in self._linux_update_targets():
+            p = Path(target_dir)
+            if p.exists():
+                with contextlib.suppress(OSError, shutil.Error, ValueError):
+                    shutil.unpack_archive(str(downloaded_pkg), str(p))
+                    nested = p / "computemesh"
+                    if nested.exists():
+                        for item in nested.iterdir():
+                            dest = p / item.name
+                            if item.is_dir():
+                                shutil.copytree(str(item), str(dest), dirs_exist_ok=True)
+                            else:
+                                shutil.copy2(str(item), str(dest))
+
+        # Restart only explicitly configured, validated ComputeMesh units.
+        subprocess.Popen(
+            ["systemctl", "restart", *self._linux_update_services()],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
 
 
 def main() -> int:

@@ -50,12 +50,16 @@ class TestAutoUpdater(unittest.TestCase):
             patch("platform.system", return_value="Linux"),
             patch.object(Path, "exists", side_effect=lambda: True),
         ):
-            self.assertEqual(self.updater._get_platform_key(), "nodeos-img")
+            self.assertEqual(self.updater._get_platform_key(), "nodeos-runtime-x64")
         with (
             patch("platform.system", return_value="Linux"),
             patch.object(Path, "exists", side_effect=lambda: False),
         ):
             self.assertEqual(self.updater._get_platform_key(), "linux-x64")
+
+    def test_apply_linux_update_rejects_raw_disk_image(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Unsupported Linux update package format"):
+            self.updater.apply_linux_update(Path("/tmp/computemesh-nodeos-x86_64.img.xz"))
 
     def test_signature_verification_success_and_tamper_detection(self) -> None:
         manifest_payload = {
