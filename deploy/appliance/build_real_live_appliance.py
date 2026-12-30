@@ -1025,6 +1025,24 @@ WantedBy=multi-user.target
         chroot_exec("chown -R computemesh:computemesh /var/lib/computemesh /etc/computemesh")
         chroot_exec("chmod 700 /var/lib/computemesh /etc/computemesh")
 
+        # Install standalone 24/7 GPU Thermal & Fan Guard (runs independently of appliance service so fans never stall)
+        thermal_guard = CHROOT_DIR / "etc" / "systemd" / "system" / "computemesh-thermal-guard.service"
+        thermal_guard.write_text(
+            "[Unit]\n"
+            "Description=ComputeMesh NodeOS 24/7 Hardware GPU Thermal & Fan Guard\n"
+            "After=local-fs.target systemd-udevd.service computemesh-amdgpu-pm-guard.service\n\n"
+            "[Service]\n"
+            "Type=simple\n"
+            "WorkingDirectory=/opt/computemesh\n"
+            "Environment=PYTHONPATH=/opt/computemesh\n"
+            "ExecStart=/usr/bin/python3 /opt/computemesh/tools/appliance/thermal_guard_daemon.py --daemon\n"
+            "Restart=always\n"
+            "RestartSec=2\n\n"
+            "[Install]\n"
+            "WantedBy=multi-user.target\n",
+            encoding="utf-8",
+        )
+
         # Install signed Ed25519 ComputeMesh runtime & Debian security auto-updater timer
         autoupdate_svc = CHROOT_DIR / "etc" / "systemd" / "system" / "computemesh-autoupdate.service"
         autoupdate_svc.write_text(
@@ -1061,6 +1079,7 @@ WantedBy=multi-user.target
         chroot_exec("systemctl enable computemesh-node-heartbeat.service")
         chroot_exec("systemctl enable computemesh-appliance.service")
         chroot_exec("systemctl enable computemesh-amdgpu-pm-guard.service")
+        chroot_exec("systemctl enable computemesh-thermal-guard.service")
         chroot_exec("systemctl enable computemesh-kiosk.service")
         chroot_exec("systemctl enable computemesh-console.service")
         chroot_exec("systemctl enable computemesh-node.service")
