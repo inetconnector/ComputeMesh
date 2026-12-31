@@ -283,7 +283,7 @@ def test_gateway_workspaces_and_sessions_http_routes(tmp_path):
         status_body = json.loads(res.read().decode())
         assert status_body["service_name"] in ("ComputeMeshNode", "computemesh-node")
 
-        # 10. GET /api/v1/fleet/workspaces/diff reports authentic git diff and status
+        # 10. GET /api/v1/fleet/workspaces/diff reports authentic git diff and status on direct loopback
         conn.request("GET", "/api/v1/fleet/workspaces/diff?workspace=.")
         res = conn.getresponse()
         assert res.status == HTTPStatus.OK
@@ -292,6 +292,36 @@ def test_gateway_workspaces_and_sessions_http_routes(tmp_path):
         assert "diff" in diff_body
         assert "has_changes" in diff_body
         assert isinstance(diff_body.get("clean"), bool)
+
+        # 11. Proxied external unauthenticated requests (Nginx X-Forwarded-For / X-Real-IP) MUST fail closed (401)
+        for protected_path in (
+            "/api/v1/fleet/workspaces/diff?workspace=.",
+            "/v1/fleet/workspaces/diff?workspace=.",
+            "/api/v1/fleet/workspaces",
+            "/api/appliance/service/status",
+        ):
+            conn.request(
+                "GET",
+                protected_path,
+                headers={"X-Forwarded-For": "203.0.113.42", "X-Real-IP": "203.0.113.42"},
+            )
+            res = conn.getresponse()
+            assert res.status == HTTPStatus.UNAUTHORIZED, f"{protected_path} must reject unauthenticated proxied caller"
+            res.read()
+
+        # 12. Proxied external caller WITH valid Bearer auth succeeds
+        conn.request(
+            "GET",
+            "/api/v1/fleet/workspaces/diff?workspace=.",
+            headers={
+                "X-Forwarded-For": "203.0.113.42",
+                "X-Real-IP": "203.0.113.42",
+                "Authorization": "Bearer cm_live_alice_key",
+            },
+        )
+        res = conn.getresponse()
+        assert res.status == HTTPStatus.OK
+        res.read()
 
         conn.close()
     finally:

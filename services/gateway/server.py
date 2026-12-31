@@ -1103,6 +1103,43 @@ class GatewayHandler(BaseHTTPRequestHandler):
 
         self._send_error_response("Method Not Allowed", "invalid_request_error", HTTPStatus.METHOD_NOT_ALLOWED)
 
+    def _is_direct_loopback_request(self) -> bool:
+        """Return True only for direct local loopback callers, never proxied external clients."""
+        loopback_hosts = {"127.0.0.1", "::1", "localhost", "testclient"}
+        client_addr = getattr(self, "client_address", None)
+        client_ip = str(client_addr[0]).strip() if client_addr else ""
+        if client_ip not in loopback_hosts:
+            return False
+        xff = self.headers.get("X-Forwarded-For", "").strip()
+        if xff:
+            hops = [h.strip() for h in xff.split(",") if h.strip()]
+            if any(h not in loopback_hosts for h in hops):
+                return False
+        xri = self.headers.get("X-Real-IP", "").strip()
+        if xri and xri not in loopback_hosts:
+            return False
+        return True
+
+    def _is_authenticated_or_direct_loopback(self) -> bool:
+        """Allow authenticated callers (API key, owner key, or session) or direct local loopback."""
+        if self._is_direct_loopback_request():
+            return True
+        owner_key = self.headers.get("X-Owner-Key", "").strip()
+        if not owner_key:
+            auth_hdr = self.headers.get("Authorization", "").strip()
+            if auth_hdr.startswith("Bearer "):
+                candidate = auth_hdr[7:].strip()
+                if candidate.startswith(("inet-", "ok_", "owner_", "cm_owner_", "owk_")):
+                    owner_key = candidate
+        if owner_key:
+            return True
+        if session_account_from_headers(self.headers) is not None:
+            return True
+        auth = self.auth_manager.authenticate_request(
+            self.headers, getattr(self, "client_address", None), allow_teaser=False
+        )
+        return bool(auth.is_authenticated)
+
     def do_GET(self) -> None:
         if not self._check_rate_limit():
             return
@@ -1741,6 +1778,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
             owner_id = owner_id_for_key(owner_key) if owner_key else (account.account_id if account else None)
+            auth = self.auth_manager.authenticate_request(self.headers, getattr(self, "client_address", None), allow_teaser=False)
+            is_direct_local = self._is_direct_loopback_request()
+            if not auth.is_authenticated and not owner_id and not is_direct_local:
+                self._send_error_response("Authentication required to list workspaces", "unauthorized", HTTPStatus.UNAUTHORIZED)
+                return
             fleet_info = _build_fleet_payload(owner_id, include_remote_urls=False)
             nodes = fleet_info.get("nodes", [])
             all_ws = []
@@ -1761,9 +1803,12 @@ class GatewayHandler(BaseHTTPRequestHandler):
                     all_ws.append(entry)
             if not all_ws or not nodes:
                 is_local_appliance = (
-                    sys.platform == "win32"
-                    or os.environ.get("COMPUTEMESH_DESKTOP_APPLIANCE") == "1"
-                    or (hasattr(self, "client_address") and self.client_address[0] in ("127.0.0.1", "::1", "localhost", "testclient"))
+                    is_direct_local
+                    and (
+                        sys.platform == "win32"
+                        or os.environ.get("COMPUTEMESH_DESKTOP_APPLIANCE") == "1"
+                        or (hasattr(self, "client_address") and self.client_address[0] in ("127.0.0.1", "::1", "localhost", "testclient"))
+                    )
                 )
                 if is_local_appliance:
                     try:
@@ -1803,6 +1848,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
 
         if clean_path in ("/api/v1/fleet/workspaces/diff", "/v1/fleet/workspaces/diff"):
+            if not self._is_authenticated_or_direct_loopback():
+                self._send_error_response("Authentication required to inspect workspace diff", "unauthorized", HTTPStatus.UNAUTHORIZED)
+                return
             parsed_path = urlparse(self.path)
             query = parse_qs(parsed_path.query)
             ws_path = query.get("workspace", [""])[0].strip() or query.get("path", [""])[0].strip()
@@ -1825,6 +1873,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
 
         if clean_path in ("/api/appliance/service/status", "/appliance/service/status"):
+            if not self._is_authenticated_or_direct_loopback():
+                self._send_error_response("Authentication required to inspect appliance service status", "unauthorized", HTTPStatus.UNAUTHORIZED)
+                return
             try:
                 from services.appliance_dashboard.server import get_service_status_payload
                 server_port = getattr(self.server, "server_port", 8000) if hasattr(self, "server") else 8000
