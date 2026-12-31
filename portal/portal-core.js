@@ -22,6 +22,10 @@ var translations = window.translations || {
     nav_benchmarks: "Benchmarks",
     nav_status: "Network Status",
     nav_fleet: "Manage Fleet",
+    nav_menu_label: "Menu",
+    nav_menu_open: "Open navigation menu",
+    nav_menu_close: "Close navigation menu",
+    nav_submenu_toggle: "Toggle submenu",
     btn_manage_fleet: "Fleet Cockpit",
     fleet_btn_login_nav: "Sign in",
     fleet_btn_logout: "Sign out",
@@ -1226,6 +1230,10 @@ var translations = window.translations || {
     nav_benchmarks: "Benchmarks",
     nav_status: "Systemstatus",
     nav_fleet: "Flotte verwalten",
+    nav_menu_label: "Menü",
+    nav_menu_open: "Navigationsmenü öffnen",
+    nav_menu_close: "Navigationsmenü schließen",
+    nav_submenu_toggle: "Untermenü umschalten",
     btn_manage_fleet: "Flotten-Cockpit",
     fleet_btn_login_nav: "Anmelden",
     fleet_btn_logout: "Abmelden",
@@ -2520,6 +2528,9 @@ function switchLanguage(lang) {
   if (typeof window.onLanguageChanged === 'function') {
     try { window.onLanguageChanged(lang); } catch (e) { console.error(e); }
   }
+  if (typeof window.syncMobilePortalNavLabels === 'function') {
+    window.syncMobilePortalNavLabels(lang);
+  }
   plainPortalChrome();
 }
 
@@ -2528,8 +2539,13 @@ function plainPortalChrome() {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (!node.parentElement.closest('script, style')) {
-        node.textContent = node.textContent.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu, '');
+      if (!node.parentElement.closest('script, style, svg')) {
+        node.textContent = node.textContent.replace(
+          /\s*[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]+\s*/gu,
+          function(match, offset, full) {
+            return (offset > 0 && offset + match.length < full.length) ? ' ' : '';
+          }
+        );
       }
     }
   });
@@ -2789,8 +2805,10 @@ function handleAuthNavClick() {
 }
 
 function ensureCausaMindMenuItem(header) {
-  const menu = header && header.querySelector('.dropdown-menu');
-  if (!menu || menu.querySelector('a[href*="trade.inetconnector.com"]')) return;
+  if (!header || header.querySelector('.dropdown-menu a[href*="trade.inetconnector.com"]')) return;
+  const appsItem = header.querySelector('.nav-item.has-dropdown a[href="/projects"]');
+  const menu = (appsItem && appsItem.closest('.nav-item.has-dropdown')?.querySelector('.dropdown-menu')) || header.querySelector('.dropdown-menu');
+  if (!menu) return;
   const item = document.createElement('a');
   item.href = 'https://trade.inetconnector.com/';
   item.target = '_blank';
@@ -2802,6 +2820,179 @@ function ensureCausaMindMenuItem(header) {
   const dictionary = translations[currentLang] || translations.de;
   item.querySelector('[data-i18n="nav_app_causamind"]').textContent = dictionary.nav_app_causamind;
   item.querySelector('[data-i18n="nav_app_causamind_sub"]').textContent = dictionary.nav_app_causamind_sub;
+}
+
+function syncMobilePortalNavLabels(lang) {
+  const l = (lang === 'de' || lang === 'en') ? lang : (currentLang || 'de');
+  const dict = (translations && translations[l]) ? translations[l] : {};
+  const menuBtn = document.getElementById('cm-mobile-menu-btn');
+  if (menuBtn) {
+    const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+    menuBtn.setAttribute(
+      'aria-label',
+      isOpen
+        ? (dict.nav_menu_close || (l === 'de' ? 'Navigationsmenü schließen' : 'Close navigation menu'))
+        : (dict.nav_menu_open || (l === 'de' ? 'Navigationsmenü öffnen' : 'Open navigation menu'))
+    );
+    const labelSpan = menuBtn.querySelector('.cm-mobile-menu-text');
+    if (labelSpan) {
+      labelSpan.textContent = dict.nav_menu_label || (l === 'de' ? 'Menü' : 'Menu');
+    }
+  }
+  document.querySelectorAll('.cm-submenu-toggle').forEach(toggle => {
+    const parentLink = toggle.previousElementSibling;
+    const parentText = parentLink ? parentLink.textContent.replace(/▾/g, '').trim() : '';
+    const base = dict.nav_submenu_toggle || (l === 'de' ? 'Untermenü umschalten' : 'Toggle submenu');
+    toggle.setAttribute('aria-label', parentText ? `${parentText}: ${base}` : base);
+  });
+}
+
+function setupMobilePortalNavigation(header) {
+  const topRow = header.querySelector('.nav-top-row');
+  const actions = header.querySelector('.nav-actions');
+  const subRow = header.querySelector('.nav-sub-row');
+  const subContainer = header.querySelector('.nav-sub-container');
+  const navLinks = header.querySelector('.nav-sub-row .nav-links');
+  if (!topRow || !actions || !subRow || !subContainer || !navLinks) return;
+  if (header.dataset.cmMobileNavInit === '1') {
+    syncMobilePortalNavLabels(currentLang);
+    return;
+  }
+  header.dataset.cmMobileNavInit = '1';
+  header.classList.add('cm-mobile-nav-ready');
+
+  if (!subRow.id) {
+    subRow.id = 'cm-mobile-nav-panel';
+  }
+
+  let menuBtn = document.getElementById('cm-mobile-menu-btn');
+  if (!menuBtn) {
+    menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.id = 'cm-mobile-menu-btn';
+    menuBtn.className = 'cm-mobile-menu-btn';
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-controls', subRow.id);
+    menuBtn.innerHTML =
+      '<span class="cm-burger-lines" aria-hidden="true"><span></span><span></span><span></span></span>' +
+      '<span class="cm-mobile-menu-text" data-i18n="nav_menu_label">Menü</span>';
+    topRow.appendChild(menuBtn);
+  }
+
+  let backdrop = document.getElementById('cm-mobile-nav-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'cm-mobile-nav-backdrop';
+    backdrop.className = 'cm-mobile-nav-backdrop';
+    backdrop.hidden = true;
+    header.insertAdjacentElement('afterend', backdrop);
+  }
+
+  let drawerActions = subContainer.querySelector('.cm-drawer-actions');
+  if (!drawerActions) {
+    drawerActions = document.createElement('div');
+    drawerActions.className = 'cm-drawer-actions';
+    subContainer.insertBefore(drawerActions, navLinks);
+  }
+
+  const movableActions = Array.from(actions.children).filter(el => el.id !== 'lang-toggle-btn');
+
+  function setMenuOpen(open) {
+    const isOpen = Boolean(open);
+    header.classList.toggle('cm-mobile-menu-open', isOpen);
+    document.body.classList.toggle('cm-mobile-menu-open', isOpen);
+    menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    backdrop.hidden = !isOpen;
+    if (!isOpen) {
+      header.querySelectorAll('.nav-item.has-dropdown.cm-dropdown-open').forEach(item => {
+        item.classList.remove('cm-dropdown-open');
+        const tgl = item.querySelector('.cm-submenu-toggle');
+        if (tgl) tgl.setAttribute('aria-expanded', 'false');
+      });
+    }
+    syncMobilePortalNavLabels(currentLang);
+  }
+
+  const mq = window.matchMedia('(max-width: 900px)');
+  function syncActionPlacement() {
+    if (mq.matches) {
+      movableActions.forEach(el => {
+        if (el.parentElement !== drawerActions) drawerActions.appendChild(el);
+      });
+    } else {
+      movableActions.forEach(el => {
+        if (el.parentElement !== actions) actions.appendChild(el);
+      });
+      if (header.classList.contains('cm-mobile-menu-open')) {
+        setMenuOpen(false);
+      }
+    }
+  }
+  syncActionPlacement();
+  if (typeof mq.addEventListener === 'function') {
+    mq.addEventListener('change', syncActionPlacement);
+  } else if (typeof mq.addListener === 'function') {
+    mq.addListener(syncActionPlacement);
+  }
+
+  menuBtn.addEventListener('click', function() {
+    setMenuOpen(!header.classList.contains('cm-mobile-menu-open'));
+  });
+
+  backdrop.addEventListener('click', function() {
+    setMenuOpen(false);
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && header.classList.contains('cm-mobile-menu-open')) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+
+  header.querySelectorAll('.nav-item.has-dropdown').forEach(item => {
+    const link = item.querySelector(':scope > a.nav-link');
+    const submenu = item.querySelector(':scope > .dropdown-menu');
+    if (!link || !submenu || item.querySelector(':scope > .cm-submenu-toggle')) return;
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'cm-submenu-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML =
+      '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polyline points="5 8 10 13 15 8"></polyline></svg>';
+    link.insertAdjacentElement('afterend', toggle);
+
+    toggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !item.classList.contains('cm-dropdown-open');
+      header.querySelectorAll('.nav-item.has-dropdown.cm-dropdown-open').forEach(other => {
+        if (other !== item) {
+          other.classList.remove('cm-dropdown-open');
+          const otherToggle = other.querySelector('.cm-submenu-toggle');
+          if (otherToggle) otherToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+      item.classList.toggle('cm-dropdown-open', willOpen);
+      toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  });
+
+  drawerActions.addEventListener('click', function(e) {
+    if (e.target.closest('button, a')) {
+      setMenuOpen(false);
+    }
+  });
+
+  navLinks.addEventListener('click', function(e) {
+    if (e.target.closest('a')) {
+      setMenuOpen(false);
+    }
+  });
+
+  syncMobilePortalNavLabels(currentLang);
 }
 
 function initUnifiedPortalHeader() {
@@ -2825,8 +3016,11 @@ function initUnifiedPortalHeader() {
     }
   });
 
+  setupMobilePortalNavigation(header);
   updateAuthStateUI();
 }
+
+window.syncMobilePortalNavLabels = syncMobilePortalNavLabels;
 
 window.detectInitialLanguage = detectInitialLanguage;
 window.switchLanguage = switchLanguage;

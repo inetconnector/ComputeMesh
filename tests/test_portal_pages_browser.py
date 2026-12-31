@@ -64,6 +64,13 @@ def test_portal_documents_navigation_and_layout(width):
         page.goto("https://portal.test/")
         page.wait_for_function("document.querySelector('#portal-ticker-vram').textContent === '16,0 GB'")
         # Clicking must load a different document, not scroll in the current one.
+        if width <= 900:
+            header_box = page.locator("header.site-header").bounding_box()
+            assert header_box is not None and header_box["height"] <= 72, header_box
+            menu_btn = page.locator("#cm-mobile-menu-btn")
+            assert menu_btn.is_visible()
+            menu_btn.click()
+            assert page.locator("header.site-header.cm-mobile-menu-open").count() == 1
         page.locator('.nav-links > li > a[href="/marketplace"]').click()
         page.wait_for_url("https://portal.test/marketplace")
         for path in ROUTES:
@@ -141,24 +148,37 @@ def test_navigation_dropdown_pointer_crosses_gap_and_clicks_link(width):
                     )
                     trigger = group.locator(".nav-link")
                     menu = group.locator(".dropdown-menu")
-                    trigger.hover()
-                    expect(menu).to_be_visible()
-                    page.wait_for_timeout(250)
-                    trigger_box = trigger.bounding_box()
-                    menu_box = menu.bounding_box()
-                    bottom = trigger_box["y"] + trigger_box["height"]
-                    page.mouse.move(
-                        trigger_box["x"] + trigger_box["width"] / 2,
-                        (bottom + menu_box["y"]) / 2,
-                        steps=10,
-                    )
-                    expect(menu).to_be_visible(timeout=1000)
-                    link = menu.locator(f'a[href="{target_path}"]')
-                    box = link.bounding_box()
-                    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, steps=20)
-                    expect(menu).to_be_visible()
-                    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-                    page.wait_for_url(f"https://portal.test{target_path}")
+                    if width <= 900:
+                        menu_btn = page.locator("#cm-mobile-menu-btn")
+                        expect(menu_btn).to_be_visible()
+                        menu_btn.click()
+                        toggle = group.locator(".cm-submenu-toggle")
+                        expect(toggle).to_be_visible()
+                        toggle.click()
+                        expect(menu).to_be_visible()
+                        link = menu.locator(f'a[href="{target_path}"]')
+                        expect(link).to_be_visible()
+                        link.click()
+                        page.wait_for_url(f"https://portal.test{target_path}")
+                    else:
+                        trigger.hover()
+                        expect(menu).to_be_visible()
+                        page.wait_for_timeout(250)
+                        trigger_box = trigger.bounding_box()
+                        menu_box = menu.bounding_box()
+                        bottom = trigger_box["y"] + trigger_box["height"]
+                        page.mouse.move(
+                            trigger_box["x"] + trigger_box["width"] / 2,
+                            (bottom + menu_box["y"]) / 2,
+                            steps=10,
+                        )
+                        expect(menu).to_be_visible(timeout=1000)
+                        link = menu.locator(f'a[href="{target_path}"]')
+                        box = link.bounding_box()
+                        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, steps=20)
+                        expect(menu).to_be_visible()
+                        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+                        page.wait_for_url(f"https://portal.test{target_path}")
         finally:
             browser.close()
 
@@ -242,9 +262,10 @@ def test_every_portal_document_uses_the_same_navigation_and_asset_versions():
         actual = hashlib.sha256(header.group(0).encode("utf-8")).hexdigest()
         assert actual == expected, document
         assert text.count('portal.css?v=5.2') == 1, document
-        assert text.count('portal-business.css?v=5.1') == 1, document
+        assert text.count('portal-business.css?v=5.2') == 1, document
         if 'portal-core.js' in text:
-            assert text.count('portal-core.js?v=5.4') == 1, document
+            assert text.count('portal-core.js?v=5.5') == 1, document
+            assert 'portal-core.js?v=5.4' not in text
             assert 'portal-core.js?v=5.3' not in text
         assert 'portal.css?v=3.7' not in text
         assert 'portal.css?v=4.3' not in text
@@ -373,3 +394,78 @@ def test_docs_page_marks_architecture_flow_and_footer_for_bilingual_switching():
     ):
         assert f'data-i18n="{key}"' in docs, key
         assert core.count(f"{key}:") >= 2, key
+
+
+@pytest.mark.skipif(os.getenv("COMPUTEMESH_BROWSER_E2E") != "1", reason="browser E2E opt-in")
+def test_mobile_navigation_drawer_compact_header_and_link_contrast():
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, executable_path=os.getenv("COMPUTEMESH_BROWSER_EXECUTABLE") or None
+        )
+        page = browser.new_page(viewport={"width": 390, "height": 844}, locale="de-DE")
+
+        def serve(route):
+            path = urlsplit(route.request.url).path
+            if path.startswith(("/api/", "/v1/")):
+                route.fulfill(json={"nodes": [], "data": []})
+                return
+            target = PORTAL / ("index.html" if path == "/" else path.strip("/"))
+            if target.is_dir() and (target / "index.html").is_file():
+                target = target / "index.html"
+            elif not target.suffix:
+                target = target.with_suffix(".html")
+            if target.is_file():
+                route.fulfill(path=str(target))
+            else:
+                route.fulfill(status=404, body="Not found")
+
+        page.route("https://portal.test/**", serve)
+        try:
+            page.goto("https://portal.test/privacy", wait_until="domcontentloaded", timeout=10000)
+            page.wait_for_function("typeof window.switchLanguage === 'function'")
+
+            # Header stays compact on mobile (~56px) with nav collapsed by default.
+            header_box = page.locator("header.site-header").bounding_box()
+            assert header_box is not None and header_box["height"] <= 72, header_box
+            expect(page.locator("#cm-mobile-nav-panel")).to_be_hidden()
+
+            # Main heading has breathing room below header and content links are legible (not #0000EE).
+            main_pad_top = page.evaluate("parseFloat(getComputedStyle(document.querySelector('main.container')).paddingTop)")
+            assert main_pad_top >= 16, main_pad_top
+            h1_box = page.locator("main h1").bounding_box()
+            assert h1_box is not None and h1_box["y"] >= header_box["height"] + 10, (h1_box, header_box)
+            link_color = page.evaluate("getComputedStyle(document.querySelector('main a[href=\"/impressum\"]')).color")
+            assert link_color != "rgb(0, 0, 238)", link_color
+
+            # Open mobile menu drawer and verify bilingual label, actions, and Escape/backdrop close.
+            menu_btn = page.locator("#cm-mobile-menu-btn")
+            expect(menu_btn).to_be_visible()
+            assert menu_btn.get_attribute("aria-expanded") == "false"
+            menu_btn.click()
+            assert menu_btn.get_attribute("aria-expanded") == "true"
+            expect(page.locator("#cm-mobile-nav-panel")).to_be_visible()
+            expect(page.locator(".cm-drawer-actions .btn-primary")).to_be_visible()
+            expect(page.locator(".cm-drawer-actions #auth-nav-btn")).to_be_visible()
+            expect(page.locator(".cm-drawer-actions button[onclick='openDepositModal()']")).to_be_visible()
+            expect(page.locator(".cm-drawer-actions .nav-github-btn")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+            # Switch to English while open and verify accessible labels update cleanly.
+            page.evaluate("switchLanguage('en')")
+            assert menu_btn.get_attribute("aria-label") == "Close navigation menu"
+            assert menu_btn.locator(".cm-mobile-menu-text").inner_text() == "Menu"
+
+            # Escape closes drawer.
+            page.keyboard.press("Escape")
+            assert menu_btn.get_attribute("aria-expanded") == "false"
+            expect(page.locator("#cm-mobile-nav-panel")).to_be_hidden()
+
+            # Backdrop click also closes drawer without obstruction.
+            menu_btn.click()
+            expect(page.locator("#cm-mobile-nav-panel")).to_be_visible()
+            page.locator("#cm-mobile-nav-backdrop").click(position={"x": 195, "y": 830})
+            expect(page.locator("#cm-mobile-nav-panel")).to_be_hidden()
+        finally:
+            browser.close()

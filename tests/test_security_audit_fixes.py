@@ -95,7 +95,7 @@ class TestSecurityAuditFixes(unittest.TestCase):
         self.assertNotIn("ai.inetconnector.com/webui/?key=", portal_core)
         self.assertNotIn("/webui/?key=", portal_core)
         self.assertNotIn("portal-core.js?v=4.1", portal_js)
-        self.assertTrue("portal-core.js?v=5.3" in portal_js or "portal-core.js?v=5.4" in portal_js)
+        self.assertTrue("portal-core.js?v=5.3" in portal_js or "portal-core.js?v=5.4" in portal_js or "portal-core.js?v=5.5" in portal_js)
         self.assertIn("cm_session=", webui)
 
     def test_portal_registration_renders_structured_gateway_errors(self) -> None:

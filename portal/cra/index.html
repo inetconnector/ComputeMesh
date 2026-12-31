@@ -17,6 +17,11 @@
     table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
     th, td { text-align:left; padding:10px; border-bottom:1px solid #334155; vertical-align:top; }
     th { color:#94a3b8; }
+    @media (max-width: 760px) {
+      main { padding: 24px 14px 48px; }
+      .card { padding: 16px; }
+      table { display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    }
     footer { max-width:980px; margin:0 auto; padding:20px; border-top:1px solid #334155; font-size:13px; color:#94a3b8; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
   </style>
 </head>
@@ -67,7 +72,7 @@
     <span translate="no">© 2026 InetConnector.com — Herbert Daniel Frede · Bismarckstraße 6, 97209 Veitshöchheim · <span data-i18n="footer_rights">Alle Rechte vorbehalten.</span></span>
     <span><a href="/impressum.html" data-i18n="nav_impressum">Impressum</a> · <a href="/privacy.html" data-i18n="nav_privacy">Datenschutz</a> · <a href="/terms.html" data-i18n="nav_terms">AGB</a> · <a href="/barrierefreiheit.html" data-i18n="nav_accessibility">Barrierefreiheit (BFSG)</a> · <a href="/kuendigung.html" data-i18n="nav_cancellation">Kündigung</a></span>
   </footer>
-  <script src="/portal-core.js?v=5.4"></script>
+  <script src="/portal-core.js?v=5.5"></script>
   <script src="/portal.js?v=5.3"></script>
 </body>
 </html>
