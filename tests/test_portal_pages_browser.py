@@ -213,12 +213,12 @@ def test_downloads_page_uses_one_language_and_short_windows_button():
         page.wait_for_function("typeof window.switchLanguage === 'function'")
         page.evaluate("switchLanguage('de')")
         assert page.locator('[data-i18n="dl_win_btn"]').inner_text() == "ComputeMesh (.exe) herunterladen"
-        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "v1.2.193 • Produktionssigniert"
+        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "v1.2.195 • Produktionssigniert"
         assert page.locator('[data-i18n="dl_rig_title"]').inner_text() == "Mining-Rig-Appliance (NodeOS)"
         assert "Installationsskript zuerst prüfen" in page.locator('[data-i18n="dl_linux_cmd_hint"]').inner_text()
         page.evaluate("switchLanguage('en')")
         assert page.locator('[data-i18n="dl_win_btn"]').inner_text() == "Download ComputeMesh (.exe)"
-        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "v1.2.193 • Production signed"
+        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "v1.2.195 • Production signed"
         assert page.locator('[data-i18n="dl_rig_title"]').inner_text() == "Mining Rig Appliance (NodeOS)"
         assert page.locator('[data-i18n="dl_rig_iso_btn"]').inner_text() == "Download Bootable ISO (.iso)"
         assert page.locator('[data-i18n="dl_rig_img_btn"]').inner_text() == "Download Flash Image (.img.xz)"

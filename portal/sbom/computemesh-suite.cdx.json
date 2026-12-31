@@ -2,13 +2,13 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:cebc09b4-9f5c-4295-a434-e3d006c8f73f",
-  "version": 2,
+  "version": 3,
   "metadata": {
-    "timestamp": "2026-12-30T17:42:47Z",
+    "timestamp": "2026-12-31T13:05:00Z",
     "component": {
       "type": "application",
       "name": "InetConnector.com / ComputeMesh Suite",
-      "version": "1.2.193",
+      "version": "1.2.195",
       "publisher": "InetConnector.com \u2014 Herbert Daniel Frede"
     },
     "supplier": {
@@ -55,6 +55,20 @@
         {
           "name": "artifact:filename",
           "value": "ComputeMesh-Setup-x64.exe"
+        },
+        {
+          "name": "git_commit",
+          "value": "21f622962d0666e398837ca7047433acb70bca73"
+        },
+        {
+          "name": "artifact:sha256",
+          "value": "879d9d82733f3ced45e6f60370842a9ae383eba82307dacc82b36161b089b075"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "879d9d82733f3ced45e6f60370842a9ae383eba82307dacc82b36161b089b075"
         }
       ]
     },
@@ -88,6 +102,20 @@
         {
           "name": "artifact:filename",
           "value": "computemesh-linux-x86_64.tar.gz"
+        },
+        {
+          "name": "git_commit",
+          "value": "21f622962d0666e398837ca7047433acb70bca73"
+        },
+        {
+          "name": "artifact:sha256",
+          "value": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
         }
       ]
     },
@@ -121,6 +149,20 @@
         {
           "name": "artifact:filename",
           "value": "ComputeMesh-Android.apk"
+        },
+        {
+          "name": "artifact:apk_sha256",
+          "value": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
+        },
+        {
+          "name": "artifact:aab_sha256",
+          "value": "ba1ab37d10967876a6eb7550994970ac5718913198283f1bb9f9333b9a48e861"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
         }
       ]
     },
@@ -128,8 +170,8 @@
       "type": "application",
       "name": "computemesh-nodeos-community",
       "description": "ComputeMesh NodeOS Community Image (ISO/IMG.XZ)",
-      "version": "1.2.193",
-      "purl": "pkg:generic/computemesh-nodeos-community@1.2.193",
+      "version": "1.2.195",
+      "purl": "pkg:generic/computemesh-nodeos-community@1.2.195",
       "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
       "licenses": [
         {
@@ -155,21 +197,25 @@
         },
         {
           "name": "git_commit",
-          "value": "088d10c690a6348d66492d2fe61c14e15cc34a15"
+          "value": "9f76cf43597e8fac800c74ed187177fe4eca0416"
         },
         {
           "name": "artifact:iso_sha256",
-          "value": "3ce7d8788381b97385faf9401353c076723667a4dd589eddc786612054d5fc2d"
+          "value": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
         },
         {
           "name": "artifact:img_xz_sha256",
-          "value": "8dad8ac4039cfe5c1c2c473068567e723c3b325a7c022ac3e733384fb4e34aee"
+          "value": "f053f3dc2e667e47b6025be8e466d149369d1f0d1777f7a44b3812e75aac0a6b"
+        },
+        {
+          "name": "artifact:runtime_sha256",
+          "value": "36359b6be76d6f2d68fe5717a43519aeff101569d7c4867cfd9b375fb3508fe0"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3ce7d8788381b97385faf9401353c076723667a4dd589eddc786612054d5fc2d"
+          "content": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
         }
       ]
     }

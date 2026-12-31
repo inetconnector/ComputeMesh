@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:ac2ac0e3-b03d-43b2-9c17-9af9964b5d6e",
-  "version": 1,
+  "version": 2,
   "metadata": {
-    "timestamp": "2026-12-25T12:35:45Z",
+    "timestamp": "2026-12-31T13:05:00Z",
     "component": {
       "type": "application",
       "name": "computemesh-android",
@@ -35,6 +35,20 @@
         {
           "name": "artifact:filename",
           "value": "ComputeMesh-Android.apk"
+        },
+        {
+          "name": "artifact:apk_sha256",
+          "value": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
+        },
+        {
+          "name": "artifact:aab_sha256",
+          "value": "ba1ab37d10967876a6eb7550994970ac5718913198283f1bb9f9333b9a48e861"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
         }
       ]
     },
@@ -62,6 +76,39 @@
         }
       ],
       "purl": "pkg:github/ggerganov/llama.cpp@v0.4.1"
+    },
+    {
+      "type": "file",
+      "name": "ComputeMesh-Android.apk",
+      "version": "1.2.193",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "ComputeMesh-Android.aab",
+      "version": "1.2.193",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ba1ab37d10967876a6eb7550994970ac5718913198283f1bb9f9333b9a48e861"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "ComputeMesh-Android.json",
+      "version": "1.2.195",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3cbdbf9a5bf2b6fa4d3235b5a6abf51c31b5954933570df4d0bca127c87cf702"
+        }
+      ]
     }
   ]
 }

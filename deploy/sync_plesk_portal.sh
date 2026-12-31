@@ -79,6 +79,9 @@ if [ ! -d "${DOWNLOADS_SRC}" ]; then
   exit 1
 fi
 
+# Sync signed version.json from the checked-out release into downloads/ before verifying.
+tr -d '\r' < "${PORTAL_SRC}/updates/version.json" > "${DOWNLOADS_SRC}/version.json"
+
 REQUIRED_DOWNLOADS=(
   "ComputeMesh-Setup-x64.exe"
   "computemesh-linux-x86_64.tar.gz"
@@ -98,6 +101,49 @@ for asset in "${REQUIRED_DOWNLOADS[@]}"; do
     exit 1
   fi
 done
+
+# Fail-closed integrity check: every artifact in DOWNLOADS_SRC and provenance.json
+# must match the exact SHA-256 and byte size pinned in the signed updates/version.json.
+python3 - "${PORTAL_SRC}/updates/version.json" "${DOWNLOADS_SRC}" <<'PYEOF'
+import hashlib, json, sys
+from pathlib import Path
+
+manifest_path = Path(sys.argv[1])
+downloads_dir = Path(sys.argv[2])
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+for key, info in manifest.get("platforms", {}).items():
+    fname = info["filename"]
+    fpath = downloads_dir / fname
+    if not fpath.is_file():
+        raise SystemExit(f"Error: Missing download artifact {fname} ({key})")
+    actual_size = fpath.stat().st_size
+    if actual_size != info["size_bytes"]:
+        raise SystemExit(
+            f"Error: Size mismatch for {fname}: expected {info['size_bytes']}, got {actual_size}"
+        )
+    actual_sha = sha256_file(fpath)
+    if actual_sha != info["sha256"].lower():
+        raise SystemExit(
+            f"Error: SHA-256 mismatch for {fname}: expected {info['sha256']}, got {actual_sha}"
+        )
+
+prov = json.loads((downloads_dir / "computemesh-nodeos-x86_64.provenance.json").read_text(encoding="utf-8"))
+iso_info = manifest["platforms"]["nodeos-iso"]
+img_info = manifest["platforms"]["nodeos-img"]
+if prov.get("artifacts", {}).get("iso", {}).get("sha256") != iso_info["sha256"]:
+    raise SystemExit("Error: NodeOS provenance.json ISO SHA-256 disagrees with signed version.json")
+if prov.get("artifacts", {}).get("img_xz", {}).get("sha256") != img_info["sha256"]:
+    raise SystemExit("Error: NodeOS provenance.json IMG.XZ SHA-256 disagrees with signed version.json")
+print(f"Verified all {len(manifest['platforms'])} release artifacts + NodeOS provenance against signed version.json ({manifest['version']}).")
+PYEOF
 
 # 2. Select rollback policy before modifying production webroots.
 # The default is host-managed: the server/provider backup is authoritative and
@@ -159,15 +205,17 @@ if [ -d "${SITE2_DIR}" ]; then
     --exclude='__upload_tmp__' \
     "${PORTAL_SRC}/" "${SITE2_DIR}/"
 
-  # Remove legacy root-level Python scripts after successful sync
+  # Remove legacy root-level Python scripts and obsolete unversioned static files after successful sync
   rm -f "${SITE2_DIR}"/fleet_accounts.py \
         "${SITE2_DIR}"/passkey_routes.py \
         "${SITE2_DIR}"/mail_dispatcher.py \
         "${SITE2_DIR}"/routes_*.py \
         "${SITE2_DIR}"/server_core.py \
         "${SITE2_DIR}"/server.py \
-        "${SITE2_DIR}"/__init__.py
-  rm -rf "${SITE2_DIR}"/__pycache__ "${SITE2_DIR}"/tests
+        "${SITE2_DIR}"/__init__.py \
+        "${SITE2_DIR}"/app.js \
+        "${SITE2_DIR}"/style.css
+  rm -rf "${SITE2_DIR}"/__pycache__ "${SITE2_DIR}"/tests "${SITE2_DIR}"/__upload_tmp__
 
   mkdir -p "${SITE2_DIR}/downloads"
   chown -R "${PLESK_USER}:${PLESK_GROUP}" "${SITE2_DIR}"
@@ -207,8 +255,10 @@ if [ -d "${HTTPDOCS_DIR}" ]; then
         "${HTTPDOCS_DIR}"/routes_*.py \
         "${HTTPDOCS_DIR}"/server_core.py \
         "${HTTPDOCS_DIR}"/server.py \
-        "${HTTPDOCS_DIR}"/__init__.py
-  rm -rf "${HTTPDOCS_DIR}"/__pycache__ "${HTTPDOCS_DIR}"/tests
+        "${HTTPDOCS_DIR}"/__init__.py \
+        "${HTTPDOCS_DIR}"/app.js \
+        "${HTTPDOCS_DIR}"/style.css
+  rm -rf "${HTTPDOCS_DIR}"/__pycache__ "${HTTPDOCS_DIR}"/tests "${HTTPDOCS_DIR}"/__upload_tmp__
 
   mkdir -p "${HTTPDOCS_DIR}/downloads"
   chown -R "${PLESK_USER}:${PLESK_GROUP}" "${HTTPDOCS_DIR}"
@@ -299,6 +349,9 @@ EOF
         NEED_VDOM_RECONF=1
       fi
       tr -d '\r' < "${PORTAL_SRC}/vhost_nginx.conf" > "/var/www/vhosts/system/${vdom}/conf/vhost_nginx.conf"
+      if [ -f "/var/www/vhosts/system/${vdom}/conf/vhost_nginx_local.conf" ]; then
+        printf '\ninclude /var/www/vhosts/system/%s/conf/vhost_nginx_local.conf;\n' "${vdom}" >> "/var/www/vhosts/system/${vdom}/conf/vhost_nginx.conf"
+      fi
       if [ "${NEED_VDOM_RECONF}" -eq 1 ] && command -v plesk >/dev/null 2>&1; then
         plesk sbin httpdmng --reconfigure-domain "${vdom}" || true
       fi
@@ -371,6 +424,9 @@ if command -v curl >/dev/null 2>&1; then
     "https://inetconnector.com/gpu-vermieten" \
     "https://inetconnector.com/modelle" \
     "https://inetconnector.com/cra/" \
+    "https://inetconnector.com/sbom/computemesh-suite.cdx.json" \
+    "https://inetconnector.com/sbom/computemesh-nodeos-community.cdx.json" \
+    "https://inetconnector.com/updates/version.json" \
     "https://inetconnector.com/barrierefreiheit" \
     "https://inetconnector.com/kuendigung" \
     "https://inetconnector.com/.well-known/security.txt" \

@@ -1,6 +1,6 @@
 {
   "version": "1.2.195",
-  "release_date": "2026-12-30T22:44:10.396610+00:00",
+  "release_date": "2026-12-31T13:19:36.903826+00:00",
   "min_compatible_version": "1.0.0",
   "public_key": "0f559b72426bc24e12bd67790af054b2dba713bf0deb1bcc2faf0dfa1200f2bc",
   "platforms": {
@@ -55,9 +55,9 @@
     "android-release-metadata": {
       "filename": "ComputeMesh-Android.json",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Android.json",
-      "sha256": "f6d3754b334c153a63922f8d5a8844255bd5d6de40bfdb30d5b7db6ced340a27",
-      "size_bytes": 781
+      "sha256": "3cbdbf9a5bf2b6fa4d3235b5a6abf51c31b5954933570df4d0bca127c87cf702",
+      "size_bytes": 761
     }
   },
-  "signature": "4a26d798a936892476a0a1fc0236a4df7f175b14cc3826bedd7228b490d86a1dbd02828a902d25a2921e5bac7a86712946df04d79350f68bf48a201f749f9c0f"
+  "signature": "dba04b5de72a9fbc6cb62e9aa05e89d462ca424c1a8a519aba61004d8d56a58c99e6422bacf3a0b790fd90bc83e9a0f889770b24d4a3a2f01e738debf69d3107"
 }

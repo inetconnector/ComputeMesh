@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:71f39b6e-d242-4001-8a88-12e77f0ffc97",
-  "version": 1,
+  "version": 2,
   "metadata": {
-    "timestamp": "2026-12-25T12:35:45Z",
+    "timestamp": "2026-12-31T13:05:00Z",
     "component": {
       "type": "application",
       "name": "computemesh-linux-x86_64",
@@ -35,6 +35,20 @@
         {
           "name": "artifact:filename",
           "value": "computemesh-linux-x86_64.tar.gz"
+        },
+        {
+          "name": "git_commit",
+          "value": "21f622962d0666e398837ca7047433acb70bca73"
+        },
+        {
+          "name": "artifact:sha256",
+          "value": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
         }
       ]
     },
@@ -62,6 +76,28 @@
         }
       ],
       "purl": "pkg:github/ggerganov/llama.cpp@v0.4.1"
+    },
+    {
+      "type": "file",
+      "name": "computemesh-linux-x86_64.tar.gz",
+      "version": "1.2.193",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "install.sh",
+      "version": "1.2.193",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "79352dc26c12efe0b4182e7ed24938a64dbe8f232922899187e1cfc8fa27ef88"
+        }
+      ]
     }
   ]
 }
