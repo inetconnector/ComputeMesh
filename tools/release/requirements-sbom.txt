@@ -1,0 +1,2 @@
+dissect.squashfs==1.12
+packaging>=24,<27

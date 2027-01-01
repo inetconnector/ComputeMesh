@@ -1,5 +1,5 @@
 jsonschema>=4.23,<5
-cryptography>=46,<47
+cryptography>=50,<51
 
 # Windows release build toolchain (tools/build_all_releases.py). These were
 # previously installed ad hoc and undeclared, which let the build venv drift

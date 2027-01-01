@@ -1,5 +1,65 @@
 # ComputeMesh
 
+## Local NodeOS build with SBOMs
+
+On Windows, run `deploy\appliance\build_nodeos_with_sbom.bat --preflight`
+from this directory to check the WSL environment and clean source checkout.
+Run `deploy\appliance\build_nodeos_with_sbom.bat` to build the ISO and
+compressed disk image and produce separate CycloneDX review candidates.
+Use `--distro Ubuntu` to select a WSL distribution. Windows Python 3 and
+WSL are required. The Linux distribution needs the Debian archive keyring,
+debootstrap, squashfs, GRUB EFI, xorriso, mtools, filesystem and image tools,
+Python venv support, network access and enough disk space. The build runs as
+WSL root and uses file-backed loop devices and mounts. It can take substantial
+time and space. A clean committed public checkout is required.
+
+Outputs go to a new `scratch/nodeos-sbom-review-*` directory. The SBOMs
+cover installed Debian packages, local Python distribution metadata and the
+llama.cpp server binary in the shared SquashFS. The ISO and IMG must contain
+the same SquashFS. Boot components, other partitions and remaining non-dpkg
+software need separate review. The launcher never publishes artifacts.
+The [release checklist](docs/RELEASE_WEBSITE_CHECKLIST.md) governs promotion.
+
+## Unreleased CRA remediation candidate
+
+The local candidate rejects dashboard admin credentials in URL query
+parameters. Release artifacts still require rebuilding and verification.
+
+The working tree proposes version 1.2.239. Android dependencies and the Linux
+Python runtime have been updated for security review. Local test builds use
+debug signing and must never be distributed.
+
+The source installer in `deploy/appliance/install.sh` verifies the signed
+release manifest and Linux archive before extraction. It installs the Python
+runtime from `requirements-linux.lock` with hash verification. It stops when
+`/opt/computemesh` already exists. Existing installations must use the signed
+update workflow. The dashboard installed by this script binds to loopback.
+The published installer remains unchanged until a signed release is prepared.
+The local OpenVEX feed records investigation-only matches for the existing
+Windows installer hash. It does not cover other products or establish
+exploitability.
+Follow the [release and website checklist](docs/RELEASE_WEBSITE_CHECKLIST.md)
+for every publication. It covers artifact hashes, signatures, SBOMs and
+GitHub-first deployment.
+The release SBOM gate rejects review-only candidates and requires
+artifact-bound, version-matched inventories for each listed platform.
+The release builder now creates local review candidates before signing.
+It requires `tools/release/requirements-sbom.txt`, an ISO-capable tar,
+and `COMPUTEMESH_LINUX_PIP_INSPECT` pointing to the matching Linux
+inspection. See the release checklist for preparation and review.
+The local Article 14 deadline calculator and tabletop examples are
+documented in `docs/CRA_TECHNICAL_DOCUMENTATION_AND_ART14_RUNBOOK.md`.
+The Windows installer builder checks installed dependencies against
+`requirements.txt` and `requirements-dev.txt` and runs `pip check` before
+building. Use a dedicated Windows virtual environment for release builds.
+The builder includes recursive package metadata for dependency inventory.
+It excludes Pillow ImageMath and checks the finished archive for its absence.
+Windows builds also bundle and verify timezone data for `zoneinfo`.
+Android release builds verify the AAB upload certificate and APK distribution
+certificate separately. When they differ, the direct APK must be an
+authorized Play-signed export for the same release. See the release checklist.
+See `state.md` for verification and remaining release requirements.
+
 ## Current release-gate status (2026-12-27)
 
 Public `main` and `origin/main` are synchronized at tagged portal/gateway/CRA

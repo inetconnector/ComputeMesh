@@ -38,7 +38,7 @@ if [ -z "${RELEASE_TAG}" ]; then
   exit 1
 fi
 
-if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "Error: Release tag '${RELEASE_TAG}' must follow semantic versioning (vX.Y.Z)."
   exit 1
 fi
@@ -57,11 +57,23 @@ if ! git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null; then
   exit 1
 fi
 
+REMOTE_TAG_OBJECT="$(git ls-remote --tags origin "refs/tags/${RELEASE_TAG}" | cut -f1)"
+if [ -z "${REMOTE_TAG_OBJECT}" ] || [ "${REMOTE_TAG_OBJECT}" != "$(git rev-parse "refs/tags/${RELEASE_TAG}")" ]; then
+  echo "Error: Local tag does not match the tag on origin."
+  exit 1
+fi
+if ! git merge-base --is-ancestor "refs/tags/${RELEASE_TAG}^{commit}" refs/remotes/origin/main; then
+  echo "Error: Release tag is not on origin/main."
+  exit 1
+fi
+if [ -n "$(git status --porcelain --untracked-files=all -- . ':(exclude)portal/downloads')" ] || \
+   [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "Error: Deployment checkout has local changes. Preserve them before deploying."
+  exit 1
+fi
+
 echo "[1/8] Checking out verified release tag (${RELEASE_TAG})..."
-git reset --hard
-git clean -fd -e portal/downloads
-git checkout "refs/tags/${RELEASE_TAG}"
-git reset --hard "refs/tags/${RELEASE_TAG}"
+git checkout --no-overwrite-ignore --detach "refs/tags/${RELEASE_TAG}"
 
 PORTAL_SRC="${REPO_DIR}/portal"
 if [ ! -d "${PORTAL_SRC}" ]; then
@@ -78,6 +90,10 @@ if [ ! -d "${DOWNLOADS_SRC}" ]; then
   echo "Error: Immutable release download source ${DOWNLOADS_SRC} not found."
   exit 1
 fi
+
+python3 -m tools.release.verify_portal_bundle \
+  --repo-root "${REPO_DIR}" --tag "${RELEASE_TAG}" --artifacts-dir "${DOWNLOADS_SRC}"
+python3 -m tools.release.check_release_sbom --repo-root "${REPO_DIR}"
 
 # Sync signed version.json from the checked-out release into downloads/ before verifying.
 tr -d '\r' < "${PORTAL_SRC}/updates/version.json" > "${DOWNLOADS_SRC}/version.json"
@@ -144,6 +160,13 @@ if prov.get("artifacts", {}).get("img_xz", {}).get("sha256") != img_info["sha256
     raise SystemExit("Error: NodeOS provenance.json IMG.XZ SHA-256 disagrees with signed version.json")
 print(f"Verified all {len(manifest['platforms'])} release artifacts + NodeOS provenance against signed version.json ({manifest['version']}).")
 PYEOF
+
+# Do not let a portal sync replace an existing installer or image. A differing
+# approved artifact must be preserved and staged by the authorized release flow
+# before any webroot is changed.
+python3 "${REPO_DIR}/tools/release/check_download_retention.py" \
+  --manifest "${PORTAL_SRC}/updates/version.json" \
+  "${DOWNLOADS_SRC}" "${SITE2_DIR}/downloads" "${HTTPDOCS_DIR}/downloads"
 
 # 2. Select rollback policy before modifying production webroots.
 # The default is host-managed: the server/provider backup is authoritative and
@@ -267,11 +290,17 @@ if [ -d "${HTTPDOCS_DIR}" ]; then
 fi
 
 # 5. Synchronize the complete immutable release asset tree to both webroots.
-# The release checkout is the single source of truth; --delete removes stale
-# server-only artifacts such as obsolete raw images from the public tree.
+# Existing downloads are retained. Update only the explicitly listed metadata.
 echo "[4/7] Synchronizing signed immutable release downloads..."
-rsync -rlptDv --no-perms --no-owner --no-group --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --delete "${DOWNLOADS_SRC}/" "${SITE2_DIR}/downloads/"
-rsync -rlptDv --no-perms --no-owner --no-group --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --delete "${DOWNLOADS_SRC}/" "${HTTPDOCS_DIR}/downloads/"
+for destination in "${SITE2_DIR}/downloads" "${HTTPDOCS_DIR}/downloads"; do
+  mkdir -p "${destination}"
+  rsync -rlptDv --no-perms --no-owner --no-group --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --ignore-existing "${DOWNLOADS_SRC}/" "${destination}/"
+  for metadata in index.html install.sh version.json ComputeMesh-Android.json computemesh-nodeos-x86_64.provenance.json test_compumesh_gen.jpg; do
+    if [ -f "${DOWNLOADS_SRC}/${metadata}" ]; then
+      rsync -lptDv --no-perms --no-owner --no-group --chmod=Fu=rw,Fgo=r "${DOWNLOADS_SRC}/${metadata}" "${destination}/"
+    fi
+  done
+done
 chown -R "${PLESK_USER}:${PLESK_GROUP}" "${HTTPDOCS_DIR}/downloads" "${SITE2_DIR}/downloads"
 find "${SITE2_DIR}/downloads" "${HTTPDOCS_DIR}/downloads" -type d -exec chmod 0755 {} +
 find "${SITE2_DIR}/downloads" "${HTTPDOCS_DIR}/downloads" -type f -exec chmod 0644 {} +
@@ -442,6 +471,12 @@ if command -v curl >/dev/null 2>&1; then
     fi
     echo "Endpoint ${url} -> HTTP ${code} [OK]"
   done
+fi
+
+echo "[9/9] Verifying live release manifests, downloads, SBOMs and VEX bytes..."
+if ! python3 -m tools.release.verify_live_downloads --repo-root "${REPO_DIR}"; then
+  echo "Error: Live release verification failed."
+  rollback_and_exit
 fi
 
 echo "================================================================="

@@ -8,6 +8,8 @@ variables (enforced in app/build.gradle.kts):
 - CM_ANDROID_KEY_ALIAS
 - CM_ANDROID_KEY_PASSWORD
 - CM_ANDROID_EXPECTED_CERT_SHA256 (approved public signer certificate fingerprint)
+- CM_ANDROID_EXPECTED_APK_CERT_SHA256 (approved APK signer certificate fingerprint)
+- CM_ANDROID_PLAY_SIGNED_APK (required when Play signs APKs with a different key)
 
 For local non-distribution testing only, CM_ANDROID_ALLOW_DEBUG_RELEASE=1 may
 be used. Generated APK/AAB/metadata are copied to portal/downloads and are
@@ -86,11 +88,15 @@ def _verify_signing_environment() -> None:
         raise RuntimeError("Production Android signing is not configured: " + ", ".join(missing))
     keystore = Path(os.environ["CM_ANDROID_KEYSTORE_PATH"])
     if not keystore.is_file() or keystore.stat().st_size == 0:
-        raise RuntimeError(f"Android keystore is missing or empty: {keystore}")
+        raise RuntimeError("Android keystore is missing or empty")
     # Never package a production APK/AAB without an operator-approved cert.
-    _normalize_certificate_sha256(
-        os.environ.get("CM_ANDROID_EXPECTED_CERT_SHA256", "")
-    )
+    upload_pin = _normalize_certificate_sha256(os.environ.get("CM_ANDROID_EXPECTED_CERT_SHA256", ""))
+    apk_pin = _normalize_certificate_sha256(os.environ.get("CM_ANDROID_EXPECTED_APK_CERT_SHA256", ""),
+                                            "CM_ANDROID_EXPECTED_APK_CERT_SHA256")
+    if apk_pin != upload_pin:
+        exported = Path(os.environ.get("CM_ANDROID_PLAY_SIGNED_APK", ""))
+        if not exported.is_file():
+            raise RuntimeError("A Play-signed APK export is required when the APK and upload certificates differ")
 
 
 def _find_apksigner() -> Path | None:
@@ -111,12 +117,25 @@ def _find_apksigner() -> Path | None:
     return None
 
 
-def _normalize_certificate_sha256(value: str) -> str:
+def _normalize_certificate_sha256(value: str, label: str = "CM_ANDROID_EXPECTED_CERT_SHA256") -> str:
     """Accept only a complete Android signing certificate SHA-256 pin."""
     normalized = value.strip().replace(":", "").lower()
     if not re.fullmatch(r"[0-9a-f]{64}", normalized):
-        raise RuntimeError("CM_ANDROID_EXPECTED_CERT_SHA256 must be a 64-digit SHA-256 fingerprint")
+        raise RuntimeError(f"{label} must be a 64-digit SHA-256 fingerprint")
     return normalized
+
+
+def apk_signer_digests(output: str) -> set[str]:
+    """Accept the certificate lines emitted by supported apksigner versions."""
+    matches = re.findall(
+        r"^\s*(?:Signer\s+#\d+|V[123](?:\.\d+)?\s+Signer):?\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)",
+        output, flags=re.IGNORECASE | re.MULTILINE,
+    )
+    return {_normalize_certificate_sha256(value) for value in matches}
+
+
+def is_debug_certificate(output: str) -> bool:
+    return bool(re.search(r"\bCN\s*=\s*Android Debug\b", output, flags=re.IGNORECASE))
 
 
 def verify_production_signatures(apk: Path, aab: Path) -> str:
@@ -129,6 +148,8 @@ def verify_production_signatures(apk: Path, aab: Path) -> str:
     expected = _normalize_certificate_sha256(
         os.environ.get("CM_ANDROID_EXPECTED_CERT_SHA256", "")
     )
+    expected_apk = _normalize_certificate_sha256(os.environ.get("CM_ANDROID_EXPECTED_APK_CERT_SHA256", ""),
+                                               "CM_ANDROID_EXPECTED_APK_CERT_SHA256")
     apksigner = _find_apksigner()
     jarsigner = shutil.which("jarsigner")
     keytool = shutil.which("keytool")
@@ -139,12 +160,9 @@ def verify_production_signatures(apk: Path, aab: Path) -> str:
         [str(apksigner), "verify", "--verbose", "--print-certs", str(apk)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True, timeout=60,
     )
-    apk_digests = re.findall(
-        r"Signer\s+#\d+\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)",
-        apk_result.stdout,
-        flags=re.IGNORECASE,
-    )
-    if len(apk_digests) != 1 or _normalize_certificate_sha256(apk_digests[0]) != expected:
+    if is_debug_certificate(apk_result.stdout):
+        raise RuntimeError("Android debug certificates cannot sign a production APK")
+    if apk_signer_digests(apk_result.stdout) != {expected_apk}:
         raise RuntimeError("APK signing certificate does not match the approved SHA-256 pin")
 
     aab_result = subprocess.run(
@@ -159,6 +177,8 @@ def verify_production_signatures(apk: Path, aab: Path) -> str:
         [keytool, "-printcert", "-jarfile", str(aab)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True, timeout=60,
     )
+    if is_debug_certificate(certificate.stdout):
+        raise RuntimeError("Android debug certificates cannot sign a production AAB")
     aab_digests = re.findall(
         r"^\s*SHA256:\s*([0-9a-fA-F:]+)\s*$",
         certificate.stdout,
@@ -169,20 +189,69 @@ def verify_production_signatures(apk: Path, aab: Path) -> str:
     return expected
 
 
+def verify_play_export(apk: Path, aab: Path, version: str, version_code: int) -> None:
+    """Check that an exported universal APK contains this bundle's code."""
+    import zipfile
+
+    signer = _find_apksigner()
+    if signer is None:
+        raise RuntimeError("Android build tools are unavailable")
+    aapt = signer.with_name("aapt2.exe" if os.name == "nt" else "aapt2")
+    if not aapt.is_file():
+        raise RuntimeError("aapt2 is required to verify the Play APK export")
+    badging = subprocess.run([str(aapt), "dump", "badging", str(apk)], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", check=True, timeout=60).stdout
+    package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']*)'",
+                        badging, flags=re.MULTILINE)
+    if not package or package.groups() != ("com.inetconnector.compumesh", str(version_code), version):
+        raise RuntimeError("Play APK package or version differs from the release")
+
+    def code_hashes(path: Path, bundle: bool) -> dict[str, str]:
+        hashes = {}
+        with zipfile.ZipFile(path) as archive:
+            for entry in archive.infolist():
+                name = entry.filename
+                if bundle:
+                    if not name.startswith("base/"):
+                        continue
+                    name = name.removeprefix("base/")
+                if not (re.fullmatch(r"dex/classes[0-9]*\.dex" if bundle else r"classes[0-9]*\.dex", name)
+                        or (name.startswith("lib/") and name.endswith(".so"))):
+                    continue
+                name = name.removeprefix("dex/") if bundle else name
+                if name in hashes:
+                    raise RuntimeError("Duplicate code entry in Android package")
+                hashes[name] = hashlib.sha256(archive.read(entry)).hexdigest()
+        if "classes.dex" not in hashes:
+            raise RuntimeError("Android package contains no base DEX")
+        return hashes
+
+    if code_hashes(apk, False) != code_hashes(aab, True):
+        raise RuntimeError("Play APK code differs from the release bundle")
+
+
 def build_release() -> tuple[Path, Path, Path]:
     # Reject stale Android package versions before Gradle or publication.
     version_name, version_code = _read_version()
     _verify_signing_environment()
     wrapper = _gradle_wrapper()
     log.info("Building Android APK and AAB with Gradle wrapper")
-    subprocess.run(
-        [str(wrapper), "--no-daemon", "--stacktrace", ":app:assembleRelease", ":app:bundleRelease"],
+    exported_apk = os.environ.get("CM_ANDROID_PLAY_SIGNED_APK", "").strip()
+    tasks = [":app:bundleRelease"] if exported_apk else [":app:assembleRelease", ":app:bundleRelease"]
+    result = subprocess.run(
+        [str(wrapper), "--no-daemon", "--stacktrace", *tasks],
         cwd=ANDROID_ROOT,
         env=os.environ.copy(),
-        check=True,
+        capture_output=True,
+        check=False,
     )
+    if result.returncode:
+        # Gradle diagnostics can contain the keystore path. Keep signing inputs
+        # out of console and CI logs even when the build fails.
+        raise RuntimeError(f"Android Gradle release build failed (exit {result.returncode})")
 
-    built_apk = ANDROID_ROOT / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
+    built_apk = (Path(exported_apk) if exported_apk else
+                 ANDROID_ROOT / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk")
     built_aab = ANDROID_ROOT / "app" / "build" / "outputs" / "bundle" / "release" / "app-release.aab"
     for path in (built_apk, built_aab):
         if not path.is_file() or path.stat().st_size == 0:
@@ -190,6 +259,8 @@ def build_release() -> tuple[Path, Path, Path]:
 
     if os.environ.get("CM_ANDROID_ALLOW_DEBUG_RELEASE") != "1":
         verify_production_signatures(built_apk, built_aab)
+        if exported_apk:
+            verify_play_export(built_apk, built_aab, version_name, version_code)
 
     PORTAL_DOWNLOADS.mkdir(parents=True, exist_ok=True)
     target_apk = PORTAL_DOWNLOADS / "ComputeMesh-Android.apk"

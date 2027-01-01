@@ -37,8 +37,10 @@ class TestDashboardAdminAuth(unittest.TestCase):
         self.assertTrue(DashboardHandler._verify_admin_auth(request))
 
     def test_query_token_is_not_accepted(self) -> None:
-        request = self._request("192.168.1.44", path="/api/status?auth=" + NODE_AUTH_TOKEN)
-        self.assertFalse(DashboardHandler._verify_admin_auth(request))
+        for field in ("token", "auth", "owner_key", "key"):
+            with self.subTest(field=field):
+                request = self._request("192.168.1.44", path=f"/api/status?{field}={NODE_AUTH_TOKEN}")
+                self.assertFalse(DashboardHandler._verify_admin_auth(request))
 
     def test_paired_owner_key_is_inference_only(self) -> None:
         DashboardHandler.config = SimpleNamespace(owner_key="inet-owner-test")

@@ -1,3 +1,95 @@
+## 2027-01-01 — Local CRA remediation candidate
+
+- The existing APK and AAB have different signing certificates. The local
+  upload-key candidate matched the previous AAB certificate and produced a
+  signed 1.2.239 AAB with SHA-256
+  `50914b4f74488cdea2f9ea2254346a2f5ee64c7385f710fbe428f049237fa1f0`.
+  The AAB signature verified. The current Play Console upload-key registration
+  has not been independently checked.
+- The previous direct APK uses an Android Debug certificate. Production
+  verification now rejects debug certificates. Existing direct installs may
+  require a reinstall when changing signing identity.
+- Android release verification now supports separate APK and AAB certificate
+  pins. When they differ, it requires a Play-signed universal APK export and
+  checks its package, version and code against the AAB. A matching new export
+  has not been supplied or verified.
+- The private ComputeMesh signing key passed a local challenge against the
+  pinned public trust list. No key material or passwords were recorded.
+- The AAB candidate inventory passed strict CycloneDX validation and its
+  OSV scan found zero matching versions across 186 queries. It remains a
+  review candidate, and no Play upload or production deployment occurred.
+
+- The release builder now produces local review-only SBOMs before signing.
+  It requires `COMPUTEMESH_LINUX_PIP_INSPECT`, an ISO-capable tar and
+  `tools/release/requirements-sbom.txt`. It generates the Android Gradle
+  report from the current checkout. The Linux inventory verifies applicable
+  pinned versions and SHA-256 lock entries against the pip inspection.
+- The generator ran on the existing signed Windows/NodeOS artifacts and
+  local Windows/Android candidates. Five outputs passed strict CycloneDX
+  schema validation. The Linux inspection matched 16 locked distributions.
+  The Gradle report generated 186 coordinates. The complete production
+  build and signing path remains untested.
+- The Article 14 deadline calculator and two tabletop scenarios passed nine
+  tests. These do not establish operator readiness or platform access.
+  Portal support and NodeOS classification text was corrected in both
+  languages. The expanded public regression selection passed 85 tests with
+  two symlink skips. Portal gates passed for 43 pages.
+- The suite candidate binds each platform SBOM and artifact hash. The release
+  gate checks these bindings and rejects review-only suite candidates.
+
+- Baseline public main `a2178441e96eb1fd1fc8f0667098e7fdeb4d8e66`. Changes
+  remain uncommitted. Proposed version 1.2.239 aligns the default configuration
+  and Android version. No release tag or production signature was created.
+- Android now uses Ktor 2.3.13, aligned Netty 4.1.142.Final and Bouncy Castle
+  1.87. Jetifier is disabled because it cannot process the new Bouncy Castle
+  classes. `gradlew.bat :app:testReleaseUnitTest :app:assembleRelease` passed
+  locally with JDK 17 and `CM_ANDROID_ALLOW_DEBUG_RELEASE=1`. The two unit
+  suites contained eight passing tests. APK SHA-256
+  `cef83d0961db965cdafcc10cc13ceea62663a1089d435c283830b548ae048426`
+  was debug-signed. R8 warned about a missing BlockHound service class.
+- The source installer verifies the pinned Ed25519 manifest and archive,
+  rejects unsafe tar entries, installs hash-locked wheels and binds its
+  dashboard to loopback. Existing installations are preserved. Fresh install
+  failures after promotion may require operator cleanup of the newly created
+  directory. No full root/systemd installation was run.
+- The release builder packages the NodeOS runtime from the Linux source
+  snapshot, rejects stale NodeOS image provenance, and invokes the production
+  Android build. Signing requires explicit operator approval and an approved
+  Android certificate. The source and release artifacts still require review.
+- Local German and English portal CRA and advisory wording was corrected to
+  reflect unverified support, classification and vulnerability status. The
+  synthetic blanket VEX was replaced by seven investigation-only advisory
+  groups bound to the existing Windows installer hash. The OpenVEX schema
+  check passed. Other releases and products require individual review.
+- `AGENTS.md` now requires `docs/RELEASE_WEBSITE_CHECKLIST.md` for
+  releases and website changes. It covers hashes, signatures, SBOM/VEX,
+  GitHub-first publication and live verification. The local sync candidate
+  verifies the remote tag and signed release, checks download retention and
+  SBOM bindings, and avoids deleting or replacing existing installers.
+  It verifies live download bytes, SBOMs and VEX after synchronization.
+  Host staging and production remain untested. The existing SBOMs fail the
+  new release gate and separate AAB, IMG and runtime SBOMs are missing.
+- Real signature, archive, installer and packaging regression tests passed.
+  The Windows selection passed 26 tests and skipped two symlink tests.
+  Ruff and Bash syntax checks passed. The old SBOM gate returned exit 2.
+  The gate also rejects SBOMs marked `review-only-candidate`. Local
+  Windows, NodeOS and Android review candidates remain outside the portal.
+- The Windows installer builder now checks declared runtime and build
+  dependencies and runs `pip check` before PyInstaller. It includes
+  recursive package metadata. Three dependency and archive tests passed.
+  A local unsigned Windows candidate built successfully with cryptography
+  50.0.2. It is not a production release. Pillow 13.0.0 matched
+  GHSA-rr9w-vmjp-9cg9, and the inspected archive lacked ImageMath code.
+  The latest local build includes Windows `tzdata` 2026.6 and verifies
+  UTC and Europe/Berlin data inside the archive. Its SHA-256 is
+  `e3c191f91bb1fe2e6c7691b44df273f465a1570003295502fa14887fb775393a`.
+  The Linux hash lock excludes this Windows-only dependency on Linux.
+  The builder excludes these modules and checks the finished archive.
+  Review reachability and the upstream fix before release.
+  The Linux hash lock was installed and `pip check` passed in local Ubuntu
+  with Python 3.14.4. No release-manifest signing, push, tag or deployment occurred.
+  NodeOS boot, hardware and full CRA assessment remain unverified.
+
 ## 2026-11-09 — WebUI Send on Enter Key Support & Non-blocking Model Routing
 
 - Implemented native Enter-key submission for chat prompts in `portal/webui/model-selector.js` and `portal/webui/index.html`:
@@ -5130,4 +5222,42 @@ Hosted run `41447029822` passed on exact head with isolated security/portal
 `59 passed, 5 skipped, 9 subtests`, critical syntax/selected Ruff passed, and
 offline public `tests/` snapshot `194 passed, 13 skipped`. Release status
 remains **RELEASE_NO_GO**.
+
+## 2027-01-01 — NodeOS launcher and Android signing
+
+- Added `deploy/appliance/build_nodeos_with_sbom.bat` and its Python launcher.
+  Windows delegates to WSL root. The build uses a fresh Linux workspace,
+  checks the clean Git source and validates artifact hashes against provenance.
+  It writes local ISO/IMG SBOM review candidates under a new scratch directory.
+- The SBOM extractor supports xorriso and inventories Debian packages, local
+  Python metadata and the llama.cpp server binary from the shared SquashFS.
+  Boot and other unlisted non-dpkg components remain unreviewed.
+- The Windows batch preflight exited 2 because this checkout has local
+  changes. No new NodeOS image was built. A real existing ISO/IMG pair was
+  processed successfully using xorriso and produced two review candidates.
+  Both passed strict CycloneDX validation and contained 540 Debian packages,
+  16 Python distributions and one llama.cpp component.
+- A local 1.2.239 website APK was signed with the same certificate as the
+  candidate AAB. APK signature, non-debug identity, package/version and
+  DEX/native code equality were verified. SHA-256
+  `b9e75c79230bf1da9e892c5212da9b6372e446a0c279f437b1f42bd9af422481`.
+  The Play app-signing certificate remains unconfirmed. No publication occurred.
+- Archived APKs 1.2.191 through 1.2.193 in the authorized DiskStation folder
+  also match the local upload certificate. The operator identified this key
+  for direct APK signing. The public fingerprint is recorded in the release
+  checklist. The private key and password remain outside Git.
+
+## 2027-01-01 — Pre-push verification
+
+- The public full Windows test run reported 2398 passed, 31 skipped and nine
+  failures before the final dashboard fix. One failure exposed acceptance
+  of admin credentials in query strings. The fallback was removed and tests
+  now reject all four query parameter names. The focused authentication and
+  release selection passed 25 tests and 4 subtests.
+- Eight failures remain reproducible in the focused rerun. They concern
+  inference routing, dashboard response status, sitemap host, WebUI asset
+  parity and the old signed manifest version. The manifest still describes
+  1.2.195 while the source proposes 1.2.239. Release remains NO-GO.
+- Portal i18n and routes passed, and the browser/publication selection passed
+  32 tests. Thirteen external domains were unverified.
 

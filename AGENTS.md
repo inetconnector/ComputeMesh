@@ -1,5 +1,33 @@
 # ComputeMesh Agent Operating Contract
 
+## NodeOS und Android
+
+- Für lokale NodeOS-ISO-/IMG-Prüfkandidaten unter Windows
+  `deploy/appliance/build_nodeos_with_sbom.bat --preflight` und anschließend
+  den Aufruf ohne Parameter verwenden. Der Build verlangt einen sauberen
+  Git-Quellstand und veröffentlicht keine Dateien.
+- Die Website-APK mit dem freigegebenen Android-Signierschlüssel bauen und
+  Zertifikat sowie Code prüfen. Bei Google Play App Signing das tatsächliche
+  App-Signing-Zertifikat gesondert bestätigen. Die Release-Checkliste enthält
+  die Regeln für getrennte Schlüssel und die Grenzen der NodeOS-SBOMs.
+
+## Pflicht bei jeder Veröffentlichung
+
+- Vor Release-, Download- oder Website-Änderungen die
+  [Release- und Website-Checkliste](docs/RELEASE_WEBSITE_CHECKLIST.md)
+  lesen und befolgen. Sie gilt für alle Agenten einschließlich Antigravity.
+- Betroffene Pakete und Images neu bauen. Versionen, SHA-256, Bytegrößen,
+  Provenance, signiertes Manifest, buildbezogene SBOMs und belegte
+  VEX-Aussagen aktualisieren. Ungeprüfte Aussagen als offen kennzeichnen.
+- Portal-Gates ausführen und README, state.md sowie Release-Belege mit
+  tatsächlichen Ergebnissen aktualisieren. Vor Push beide Arbeitsbäume
+  prüfen. Freigegebene Commits und Tag zuerst zu GitHub pushen und die
+  Remote-Refs prüfen. Danach nur mit Produktionsfreigabe deployen und
+  ausgelieferte Hashes und Seiten prüfen.
+- Bestehende Downloads schützen. Der lokale Sync-Kandidat prüft sie vor
+  Änderungen und erhält vorhandene Dateien. Frühere Versionen verwendeten
+  `rsync --delete`. Den realen Bereitstellungsablauf vor Produktion prüfen.
+
 ## VERBINDLICHE ZIELERREICHUNGS-PRIORITÄT — JULES / ANTIGRAVITY (2026-10-22)
 
 - **Zuerst lesen und in der nächsten Entwicklungsrunde ausführen:** [ausführlicher, repo-spezifischer Ziel-/Evidenz-Prompt](docs/tasks/PRIORITY_GOAL_ALIGNMENT_JULES_ANTIGRAVITY_2026-10-22.md). Dieser Auftrag ist **P0** und ergänzt den bereits verbindlichen, noch offenen Security-/Integritätsauftrag [Issue #113](https://github.com/inetconnector/ComputeMesh/issues/113). Erst nach dessen ursächlicher Korrektur bzw. nachweisbarer lokaler Teilabnahme wieder neue nummerierte Feature-/Hardening-Phasen beginnen.

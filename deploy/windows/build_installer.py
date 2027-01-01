@@ -65,6 +65,16 @@ def build_windows_standalone_bundle(
     version: str = "1.0.0",
 ) -> WindowsInstallerPackageResult:
     """Builds a standalone executable installer bundle for Windows."""
+    from packaging.markers import default_environment
+
+    from deploy.windows.check_build_environment import (
+        check,
+        metadata_packages,
+        verify_no_imagemath,
+        verify_timezone_data,
+    )
+
+    check(REPO_ROOT)
     output_exe_path = Path(output_exe_path)
     output_exe_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -124,6 +134,9 @@ def build_windows_standalone_bundle(
     hidden_import_args = []
     for h in hidden_imports:
         hidden_import_args.extend(["--hidden-import", h])
+    metadata_args = []
+    for package in metadata_packages(REPO_ROOT, default_environment()):
+        metadata_args.extend(["--recursive-copy-metadata", package])
 
     cmd = [
         sys.executable, "-m", "PyInstaller",
@@ -142,8 +155,12 @@ def build_windows_standalone_bundle(
         "--add-data", f"{REPO_ROOT / 'tools' / 'security'};tools/security",
         *_pyinstaller_portal_data_options(),
         *_pyinstaller_tcl_tk_options(),
+        "--collect-all", "tzdata",
+        *metadata_args,
         *hidden_import_args,
         "--runtime-hook", str(REPO_ROOT / "deploy" / "windows" / "pyi_rth_tkinter.py"),
+        "--exclude-module", "PIL.ImageMath",
+        "--exclude-module", "PIL._imagingmath",
         str(REPO_ROOT / "tools" / "appliance" / "windows_tray_app.py"),
     ]
 
@@ -155,6 +172,8 @@ def build_windows_standalone_bundle(
     subprocess.run(cmd, check=True)
     if not output_exe_path.exists():
         raise RuntimeError(f"PyInstaller completed without creating {output_exe_path}")
+    verify_no_imagemath(output_exe_path)
+    verify_timezone_data(output_exe_path)
 
     shutil.rmtree(output_exe_path.parent / "dist_build", ignore_errors=True)
     shutil.rmtree(output_exe_path.parent / "dist_spec", ignore_errors=True)

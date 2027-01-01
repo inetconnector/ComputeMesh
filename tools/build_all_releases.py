@@ -8,20 +8,24 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import lzma
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
-from pathlib import Path
+from copy import copy
+from pathlib import Path, PurePosixPath
 
 from cm_project_bootstrap import REPO_ROOT
-from config import CONFIG
 from deploy.windows.build_installer import build_windows_standalone_bundle
+
+from config import CONFIG
 
 VERSION = CONFIG.appliance_version
 DOWNLOADS_DIR = REPO_ROOT / "portal" / "downloads"
@@ -50,7 +54,16 @@ def _source_commit() -> str:
     return commit
 
 
-def _require_clean_release_checkout() -> str:
+def _generated_installer_matches(root: Path, status: str) -> bool:
+    """Allow only the installer copy produced by copy_installer_script."""
+    if status.splitlines() != [" M portal/downloads/install.sh"]:
+        return False
+    source = root / "deploy/appliance/install.sh"
+    copy_path = root / "portal/downloads/install.sh"
+    return source.is_file() and copy_path.is_file() and source.read_bytes() == copy_path.read_bytes()
+
+
+def _require_clean_release_checkout(*, allow_generated_installer: bool = False) -> str:
     """Fail closed if a release would mix tracked and mutable local source."""
     root = REPO_ROOT.resolve()
     try:
@@ -65,10 +78,10 @@ def _require_clean_release_checkout() -> str:
         status = subprocess.run(
             ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all"],
             capture_output=True, text=True, check=True,
-        ).stdout.strip()
+        ).stdout
     except (OSError, subprocess.CalledProcessError) as exc:
         raise ReleaseBuildError("cannot verify clean Git source checkout") from exc
-    if status:
+    if status and not (allow_generated_installer and _generated_installer_matches(root, status)):
         raise ReleaseBuildError(
             "release source has modified or untracked files; use a clean checkout"
         )
@@ -215,6 +228,11 @@ def _exclude_linux_release_path(name: str) -> bool:
         return True
     if parts[:2] == ("portal", "downloads"):
         return True
+    # Only public portal text endpoints belong in a runtime package.
+    if name.startswith("portal/") and name.endswith(".txt"):
+        public_text = {"portal/robots.txt", "portal/ads.txt", "portal/.well-known/security.txt"}
+        if name not in public_text and not re.fullmatch(r"portal/[a-zA-Z0-9]+indexnow[0-9a-f]+\.txt", name):
+            return True
     if parts[:2] == ("runtime", "sd_cpp_src"):
         return True
     if parts[:2] == ("runtime", "sd_cpp"):
@@ -235,7 +253,8 @@ def build_linux_tarball() -> Path:
     commit = _source_commit()
     include_dirs = {"services", "runtime", "tools", "deploy", "protocol", "config", "apps", "portal"}
     include_files = {
-        "config.py", "cm_project_bootstrap.py", "requirements.txt", "pyproject.toml", "README.md",
+        "config.py", "cm_project_bootstrap.py", "requirements.txt", "requirements-linux.lock",
+        "pyproject.toml", "README.md",
         "README.de.md", "ARCHITECTURE.md", "PROTOCOL.md", "SECURITY.md",
     }
 
@@ -306,6 +325,59 @@ def build_linux_tarball() -> Path:
     return tar_path
 
 
+def build_nodeos_runtime(linux_archive: Path, destination: Path, expected: dict) -> Path:
+    """Repackage the verified Linux snapshot with the NodeOS directory layout."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".nodeos-runtime-", dir=destination.parent) as temp:
+        candidate = Path(temp) / destination.name
+        with (
+            tarfile.open(linux_archive, "r:gz") as source,
+            candidate.open("wb") as output,
+            gzip.GzipFile(fileobj=output, mode="wb", filename="", mtime=0) as compressed,
+            tarfile.open(fileobj=compressed, mode="w") as target,
+        ):
+            marker = source.getmember("computemesh-build-provenance.json")
+            source.getmember("requirements-linux.lock")
+            if not marker.isfile() or marker.size > 4096:
+                raise ReleaseBuildError("Invalid Linux build provenance")
+            stream = source.extractfile(marker)
+            if stream is None:
+                raise ReleaseBuildError("Missing Linux build provenance")
+            with stream:
+                provenance = json.load(stream)
+            if provenance != {**expected, "artifact_kind": "linux-x64"}:
+                raise ReleaseBuildError("Linux runtime provenance does not match release source")
+            seen = set()
+            for member in source:
+                parts = PurePosixPath(member.name).parts
+                if (not parts or member.name.startswith("/") or "\\" in member.name
+                        or ":" in member.name or ".." in parts or parts in seen):
+                    raise ReleaseBuildError(f"Unsafe Linux archive path: {member.name}")
+                seen.add(parts)
+                if member.name == marker.name:
+                    continue
+                if not (member.isdir() or member.isfile()):
+                    raise ReleaseBuildError(f"Unsupported Linux archive entry: {member.name}")
+                entry = copy(member)
+                entry.name = "computemesh/" + member.name
+                entry.pax_headers = {k: v for k, v in member.pax_headers.items() if k != "path"}
+                if member.isdir():
+                    target.addfile(entry)
+                else:
+                    content = source.extractfile(member)
+                    if content is None:
+                        raise ReleaseBuildError(f"Unreadable Linux archive entry: {member.name}")
+                    with content:
+                        target.addfile(entry, content)
+            data = (json.dumps({**expected, "artifact_kind": "nodeos-runtime-x64"},
+                               sort_keys=True) + "\n").encode("utf-8")
+            entry = tarfile.TarInfo("computemesh/computemesh-build-provenance.json")
+            entry.size, entry.mode, entry.mtime = len(data), 0o644, 0
+            target.addfile(entry, io.BytesIO(data))
+        os.replace(candidate, destination)
+    return destination
+
+
 
 def build_windows_exe() -> Path:
     """Build standalone Windows installer executable via PyInstaller."""
@@ -341,21 +413,6 @@ def check_or_build_nodeos_appliance() -> None:
                 DOWNLOADS_DIR / NODEOS_PROVENANCE_NAME,
             )
         except (OSError, ValueError, lzma.LZMAError) as exc:
-            prov_report = DOWNLOADS_DIR / NODEOS_PROVENANCE_NAME
-            accepted_fallback = False
-            if prov_report.exists():
-                try:
-                    rep_data = json.loads(prov_report.read_text(encoding="utf-8"))
-                    rep_commit = rep_data.get("source_commit")
-                    rep_expected = {**expected, "source_commit": rep_commit, "version": rep_data.get("version", VERSION)}
-                    _validate_nodeos_artifacts(iso, image, rep_expected)
-                    print(f"--> Verified current NodeOS ISO: {iso.stat().st_size:,} bytes (provenance {rep_commit[:8]})")
-                    print(f"--> Verified current NodeOS IMG.XZ: {image.stat().st_size:,} bytes (provenance {rep_commit[:8]})")
-                    accepted_fallback = True
-                except Exception as fb_exc:
-                    print(f"--> Provenance report fallback rejected: {fb_exc}")
-            if accepted_fallback:
-                return
             print(f"--> Existing NodeOS artifacts rejected: {exc}")
         else:
             print(f"--> Verified current NodeOS ISO: {iso.stat().st_size:,} bytes")
@@ -415,7 +472,7 @@ def sign_and_verify_release() -> None:
             "release signing requires explicit COMPUTEMESH_RELEASE_SIGNING_APPROVED=1; "
             "no signing key was used"
         )
-    _require_clean_release_checkout()
+    _require_clean_release_checkout(allow_generated_installer=True)
     from tools.security.release_signer import sign_manifest, verify_manifest
 
     manifest_file = UPDATES_DIR / "version.json"
@@ -430,15 +487,80 @@ def sign_and_verify_release() -> None:
         raise RuntimeError("Release signature verification failed!")
 
 
+def _sbom_preflight() -> Path:
+    """Require the Linux inspection and extraction tools before building."""
+    inspection = Path(os.environ.get("COMPUTEMESH_LINUX_PIP_INSPECT", ""))
+    if not inspection.is_file():
+        raise ReleaseBuildError("Set COMPUTEMESH_LINUX_PIP_INSPECT to the hash-locked Linux pip inspect JSON")
+    if importlib.util.find_spec("dissect") is None:
+        raise ReleaseBuildError("Install tools/release/requirements-sbom.txt in the release build environment")
+    try:
+        from dissect.squashfs import SquashFS  # noqa: F401
+    except ImportError as exc:
+        raise ReleaseBuildError("The NodeOS SquashFS reader is unavailable") from exc
+    return inspection.resolve()
+
+
+def _write_android_dependency_report(report: Path) -> None:
+    from deploy.android.build_apk import ANDROID_ROOT, _gradle_wrapper
+
+    report.parent.mkdir(parents=True, exist_ok=True)
+    with report.open("wb") as stream:
+        subprocess.run(
+            [str(_gradle_wrapper()), "--no-daemon", "--console=plain", "-Dfile.encoding=UTF-8",
+             ":app:dependencies", "--configuration", "releaseRuntimeClasspath"],
+            cwd=ANDROID_ROOT, stdout=stream, check=True,
+        )
+
+
+def build_cra_sbom_candidates(inspection: Path) -> None:
+    """Inventory the built artifacts locally before signing. Review remains required."""
+    from tools.release.build_cra_sboms import FILES
+
+    report = REPO_ROOT / "scratch/cra-sbom-inputs/android-release-runtime.txt"
+    _write_android_dependency_report(report)
+    command = [
+        sys.executable, "-m", "tools.release.build_cra_sboms", "--version", VERSION,
+        "--artifacts", str(DOWNLOADS_DIR), "--gradle-report", str(report),
+        "--linux-inspect", str(inspection), "--output", str(REPO_ROOT / "scratch/cra-sbom-review"),
+        "--bsdtar", os.environ.get("COMPUTEMESH_BSDTAR", "tar"),
+    ]
+    for platform in FILES:
+        command.extend(["--platform", platform])
+    subprocess.run(command, cwd=REPO_ROOT, check=True)
+
+
 def main() -> int:
     _require_clean_release_checkout()
+    if os.environ.get("CM_ANDROID_ALLOW_DEBUG_RELEASE") == "1":
+        raise ReleaseBuildError("Debug-signed Android artifacts cannot be used for a release")
+    if os.environ.get("COMPUTEMESH_RELEASE_SIGNING_APPROVED") != "1":
+        raise ReleaseBuildError("Release signing requires explicit operator approval")
+    from deploy.android.build_apk import (
+        _read_version,
+        _verify_signing_environment,
+    )
+    from deploy.android.build_apk import (
+        build_release as build_android_release,
+    )
+
+    _read_version()
+    _verify_signing_environment()
+    inspection = _sbom_preflight()
+
     print("====================================================================")
     print(f"         Building ComputeMesh Release v{VERSION} (Windows + Linux)  ")
     print("====================================================================")
-    build_linux_tarball()
+    linux_archive = build_linux_tarball()
+    build_nodeos_runtime(
+        linux_archive, DOWNLOADS_DIR / "computemesh-nodeos-runtime-x86_64.tar.gz",
+        {"schema_version": 1, "source_commit": _source_commit(), "version": VERSION},
+    )
     build_windows_exe()
+    build_android_release()
     check_or_build_nodeos_appliance()
     copy_installer_script()
+    build_cra_sbom_candidates(inspection)
     sign_and_verify_release()
     print(f"\n[OK] All release artifacts built, hashed, and signed successfully for v{VERSION}!")
     return 0

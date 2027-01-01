@@ -26,7 +26,7 @@ from urllib.parse import urlparse
 from cm_project_bootstrap import REPO_ROOT
 from config import CONFIG
 
-BUILD_DIR = Path("/var/tmp/nodeos_live_build")
+BUILD_DIR = Path(os.environ.get("COMPUTEMESH_NODEOS_BUILD_DIR", "/var/tmp/nodeos_live_build"))
 CHROOT_DIR = BUILD_DIR / "chroot"
 ISO_DIR = BUILD_DIR / "iso_root"
 # Staging directory for built appliance images (decoupled from live production webroot)
@@ -410,6 +410,10 @@ def _unmount_build_filesystems() -> None:
 
 def _cleanup_stale_build_tree() -> None:
     """Never recurse into an active mount or symlinked build directory."""
+    if "COMPUTEMESH_NODEOS_BUILD_DIR" in os.environ and BUILD_DIR.exists():
+        raise RuntimeError("Explicit NodeOS build directory already exists; refusing cleanup")
+    if not BUILD_DIR.is_absolute() or BUILD_DIR == Path("/"):
+        raise RuntimeError("NodeOS build directory must be an absolute non-root path")
     if BUILD_DIR.is_symlink():
         raise RuntimeError("NodeOS build directory is a symlink; refusing cleanup")
     if BUILD_DIR.exists():

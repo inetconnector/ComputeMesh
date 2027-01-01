@@ -213,12 +213,12 @@ def test_downloads_page_uses_one_language_and_short_windows_button():
         page.wait_for_function("typeof window.switchLanguage === 'function'")
         page.evaluate("switchLanguage('de')")
         assert page.locator('[data-i18n="dl_win_btn"]').inner_text() == "ComputeMesh (.exe) herunterladen"
-        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "v1.2.195 • Produktionssigniert"
+        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "Siehe signiertes Release-Manifest"
         assert page.locator('[data-i18n="dl_rig_title"]').inner_text() == "Mining-Rig-Appliance (NodeOS)"
         assert "Installationsskript zuerst prüfen" in page.locator('[data-i18n="dl_linux_cmd_hint"]').inner_text()
         page.evaluate("switchLanguage('en')")
         assert page.locator('[data-i18n="dl_win_btn"]').inner_text() == "Download ComputeMesh (.exe)"
-        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "v1.2.195 • Production signed"
+        assert page.locator('[data-i18n="dl_android_status"]').inner_text() == "See signed release manifest"
         assert page.locator('[data-i18n="dl_rig_title"]').inner_text() == "Mining Rig Appliance (NodeOS)"
         assert page.locator('[data-i18n="dl_rig_iso_btn"]').inner_text() == "Download Bootable ISO (.iso)"
         assert page.locator('[data-i18n="dl_rig_img_btn"]').inner_text() == "Download Flash Image (.img.xz)"
@@ -229,6 +229,19 @@ def test_downloads_page_uses_one_language_and_short_windows_button():
         assert "herunterladen" not in body_en
         assert "ungeprüftes" not in body_en
         assert "Setup" not in page.locator('[data-i18n="dl_win_btn"]').inner_text()
+        page.goto("https://portal.test/cra/", wait_until="domcontentloaded", timeout=10000)
+        page.wait_for_function("typeof window.switchLanguage === 'function'")
+        page.evaluate("switchLanguage('de')")
+        assert "wird geprüft" in page.locator('[data-i18n="cra_r4_c2"]').inner_text()
+        assert "fünf Jahre" in page.locator('[data-i18n="cra_s1_p"]').inner_text()
+        page.evaluate("switchLanguage('en')")
+        assert "under review" in page.locator('[data-i18n="cra_r4_c2"]').inner_text()
+        assert "five years" in page.locator('[data-i18n="cra_s1_p"]').inner_text()
+        page.goto("https://portal.test/security/advisories/", wait_until="domcontentloaded", timeout=10000)
+        page.wait_for_function("typeof window.switchLanguage === 'function'")
+        page.evaluate("switchLanguage('en')")
+        assert "under review" in page.locator('[data-i18n="adv_s1_p"]').inner_text()
+        assert "one month" in page.locator('[data-i18n="adv_s2_p"]').inner_text()
         browser.close()
 
 
