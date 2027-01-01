@@ -3116,6 +3116,19 @@ function closeModal() {
 window.openModal = openModal;
 window.closeModal = closeModal;
 
+function extractApiErrorMessage(data, fallback) {
+  if (data && typeof data.error === 'string' && data.error.trim()) {
+    return data.error.trim();
+  }
+  if (data && data.error && typeof data.error === 'object' && typeof data.error.message === 'string' && data.error.message.trim()) {
+    return data.error.message.trim();
+  }
+  if (data && typeof data.message === 'string' && data.message.trim()) {
+    return data.message.trim();
+  }
+  return fallback;
+}
+
 async function handleRegistration(e) {
   e.preventDefault();
   const form = e.currentTarget;
@@ -3135,7 +3148,7 @@ async function handleRegistration(e) {
     });
     const data = await resp.json();
     if (!resp.ok || !data.api_key) {
-      throw new Error(data.error || 'registration_failed');
+      throw new Error(extractApiErrorMessage(data, 'registration_failed'));
     }
     if (keyInput) keyInput.value = data.api_key;
   } catch (err) {
@@ -3473,9 +3486,10 @@ async function handleContactSubmit(e) {
         btn.textContent = currentLang === 'de' ? '✓ Nachricht gesendet' : '✓ Message sent';
       }
     } else {
-      const errMsg = data.error || (currentLang === 'de'
+      const fallbackMsg = currentLang === 'de'
         ? 'Fehler beim Absenden. Bitte versuche es später erneut oder schreibe direkt an mesh@inetconnector.com.'
-        : 'Failed to send message. Please try again later or email mesh@inetconnector.com directly.');
+        : 'Failed to send message. Please try again later or email mesh@inetconnector.com directly.';
+      const errMsg = extractApiErrorMessage(data, fallbackMsg);
       if (errorEl) {
         errorEl.textContent = errMsg;
         errorEl.style.display = 'block';
