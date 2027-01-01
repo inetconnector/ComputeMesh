@@ -24,6 +24,10 @@
   prüfen. Freigegebene Commits und Tag zuerst zu GitHub pushen und die
   Remote-Refs prüfen. Danach nur mit Produktionsfreigabe deployen und
   ausgelieferte Hashes und Seiten prüfen.
+- Für jede Plattform-SBOM den SHA-256 des tatsächlichen Artefakts in der
+  Komponentenmetadaten prüfen. Die Suite erst aus vollständig gebundenen
+  Plattform-SBOMs erzeugen und ihre Byte-Hashes prüfen. Review-Kandidaten
+  bleiben bis zur fachlichen Prüfung unveröffentlicht.
 - Bestehende Downloads schützen. Der lokale Sync-Kandidat prüft sie vor
   Änderungen und erhält vorhandene Dateien. Frühere Versionen verwendeten
   `rsync --delete`. Den realen Bereitstellungsablauf vor Produktion prüfen.

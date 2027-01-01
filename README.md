@@ -1,5 +1,11 @@
 # ComputeMesh
 
+## Local release review, 2027-01-02
+
+The 1.2.239 local builds produced eight schema-valid SBOM review candidates.
+A runtime SBOM hash-binding defect was corrected locally. Release signing and
+publication remain blocked by unresolved assessments and failing release gates.
+
 ## Local NodeOS build with SBOMs
 
 On Windows, run `deploy\appliance\build_nodeos_with_sbom.bat --preflight`

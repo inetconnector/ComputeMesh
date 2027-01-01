@@ -73,6 +73,9 @@ def test_runtime_inventory_checks_provenance_and_hash_lock(tmp_path):
     }), encoding="utf-8")
     result = runtime_bom(archive_path, inspection, "1.2.3", "linux-x64", tmp_path)
     assert result["components"][0]["name"] == "qrcode"
+    assert result["metadata"]["component"]["hashes"] == [
+        {"alg": "SHA-256", "content": hashlib.sha256(archive_path.read_bytes()).hexdigest()}
+    ]
     with pytest.raises(ValueError, match="provenance"):
         runtime_bom(archive_path, inspection, "1.2.4", "linux-x64", tmp_path)
     lock_path, direct_path = tmp_path / "lock", tmp_path / "direct"

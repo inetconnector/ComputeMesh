@@ -5261,3 +5261,11 @@ remains **RELEASE_NO_GO**.
 - Portal i18n and routes passed, and the browser/publication selection passed
   32 tests. Thirteen external domains were unverified.
 
+
+## 2027-01-02 — Local 1.2.239 release review
+
+- Built Windows, Linux, NodeOS runtime, Android APK/AAB and NodeOS ISO/IMG from clean `6c74916f0e980f4a61a1d76ebcf6ec74effa3942`. The NodeOS build ran in bounded WSL RAM after the disk-backed attempt exhausted C:. Outputs and SHA-256 values are in the private ControlPlane `scratch/cra-tools/release-1.2.239/downloads` and its release review report.
+- Android APK/AAB signature verification passed against the approved public certificate. Play app-signing identity remains unconfirmed.
+- Eight CycloneDX candidates passed strict schema validation. The runtime SBOM generator omitted the artifact SHA-256, causing suite assembly to fail. The local fix adds the hash and a regression assertion. Four focused tests pass. The candidate artifacts were built before this uncommitted tool change and must be rebuilt from the final clean source.
+- Portal routes passed for 43 pages with 13 external domains unverified. The browser/release selection passed 26 tests. `check_portal_i18n.py --publish` exited 2 for three stale release findings. The public `tests` and `tools/release/tests` run reported 410 passed, 24 skipped, six failures in inference routing, WebUI parity and the old manifest version.
+- Release remains NO-GO. SBOMs are review candidates, the Debian tracker results require product-specific assessment, and boot/native coverage remains incomplete. No manifest was signed and no release tag or deployment was performed. The operator approved a one-time source-only commit and push of these tooling and documentation changes despite the stale-manifest gate. Release remains NO-GO.

@@ -79,6 +79,7 @@ def runtime_bom(path: Path, inspection: Path, version: str, platform: str, work:
             (directory / name).write_bytes(found[name])
         result = linux_dependencies(json.loads(inspection.read_bytes()),
                                     directory / "requirements-linux.lock", directory / "requirements.txt")
+    result["metadata"]["component"]["hashes"] = [{"alg": "SHA-256", "content": digest(path)}]
     result["metadata"]["component"]["properties"].append({"name": "audit:source-commit", "value": commit})
     return result
 

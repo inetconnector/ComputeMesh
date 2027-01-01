@@ -105,6 +105,10 @@ dokumentieren. Anschließend Suite- und Plattform-SBOMs gegen das signierte
 Manifest prüfen. Die Kandidatenmarkierung allein zu entfernen ist keine
 fachliche Prüfung.
 Bei vollständigem Plattformumfang entsteht auch eine Suite-Kandidaten-SBOM.
+Vor der Suite-Erstellung die SHA-256-Bindung jedes Plattformartefakts prüfen,
+insbesondere für Linux und NodeOS-Runtime. Fehlt ein Hash, den Generator
+korrigieren und die betroffenen Kandidaten neu erzeugen. Eine erfolgreiche
+Schema-Prüfung belegt weder Vollständigkeit noch Release-Freigabe.
 Nach Änderungen an den geprüften Plattform-SBOMs die Suite erneut aus ihren
 exakten Bytes erzeugen. Dazu
 `python -m tools.release.build_cra_sboms --manifest portal/updates/version.json --assemble-suite portal/sbom`
