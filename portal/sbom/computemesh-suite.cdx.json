@@ -1,25 +1,21 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:cebc09b4-9f5c-4295-a434-e3d006c8f73f",
-  "version": 3,
+  "version": 1,
   "metadata": {
-    "timestamp": "2026-12-31T13:05:00Z",
     "component": {
       "type": "application",
-      "name": "InetConnector.com / ComputeMesh Suite",
-      "version": "1.2.195",
-      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede"
-    },
-    "supplier": {
-      "name": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "url": [
-        "https://inetconnector.com/",
-        "https://inetconnector.com/cra/"
-      ],
-      "contact": [
+      "name": "ComputeMesh Suite",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:suite",
+      "properties": [
         {
-          "email": "security@inetconnector.com"
+          "name": "audit:status",
+          "value": "artifact-verified-release"
+        },
+        {
+          "name": "audit:source-commit-pinned",
+          "value": "d3d2ec875b1606affb588443e1e23e37e6881660"
         }
       ]
     }
@@ -27,196 +23,170 @@
   "components": [
     {
       "type": "application",
-      "name": "computemesh-desktop-win-x64",
-      "description": "ComputeMesh Desktop Setup (Windows x64)",
-      "version": "1.2.193",
-      "purl": "pkg:generic/computemesh-desktop-win-x64@1.2.193",
-      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "licenses": [
+      "name": "android-aab",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:android-aab",
+      "hashes": [
         {
-          "license": {
-            "name": "Commercial / MIT-Apache Client"
-          }
+          "alg": "SHA-256",
+          "content": "af7f4318cddba2f19951d52cd34d9c12148ded301b4525ec8c136a6e71d8723a"
         }
       ],
       "properties": [
         {
-          "name": "cra:classification",
-          "value": "Default (Art. 32(1) Module A)"
+          "name": "audit:artifact",
+          "value": "ComputeMesh-Android.aab"
         },
         {
-          "name": "cra:security_support_until",
-          "value": "2027-12"
-        },
-        {
-          "name": "cra:support_justification",
-          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
-        },
-        {
-          "name": "artifact:filename",
-          "value": "ComputeMesh-Setup-x64.exe"
-        },
-        {
-          "name": "git_commit",
-          "value": "21f622962d0666e398837ca7047433acb70bca73"
-        },
-        {
-          "name": "artifact:sha256",
-          "value": "879d9d82733f3ced45e6f60370842a9ae383eba82307dacc82b36161b089b075"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "879d9d82733f3ced45e6f60370842a9ae383eba82307dacc82b36161b089b075"
+          "name": "audit:platform-sbom-sha256",
+          "value": "2bd22975970160f3835ad3aced8c1b9d1b81877f21fc648cd7f64fa09f41c5c3"
         }
       ]
     },
     {
       "type": "application",
-      "name": "computemesh-linux-x86_64",
-      "description": "ComputeMesh Linux x86_64 Runtime",
-      "version": "1.2.193",
-      "purl": "pkg:generic/computemesh-linux-x86_64@1.2.193",
-      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "licenses": [
-        {
-          "license": {
-            "name": "Commercial / MIT-Apache Client"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "cra:classification",
-          "value": "Default (Art. 32(1) Module A)"
-        },
-        {
-          "name": "cra:security_support_until",
-          "value": "2027-12"
-        },
-        {
-          "name": "cra:support_justification",
-          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
-        },
-        {
-          "name": "artifact:filename",
-          "value": "computemesh-linux-x86_64.tar.gz"
-        },
-        {
-          "name": "git_commit",
-          "value": "21f622962d0666e398837ca7047433acb70bca73"
-        },
-        {
-          "name": "artifact:sha256",
-          "value": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
-        }
-      ],
+      "name": "android-apk",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:android-apk",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
-        }
-      ]
-    },
-    {
-      "type": "application",
-      "name": "computemesh-android",
-      "description": "ComputeMesh Android App (APK/AAB)",
-      "version": "1.2.193",
-      "purl": "pkg:generic/computemesh-android@1.2.193",
-      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "licenses": [
-        {
-          "license": {
-            "name": "Commercial / MIT-Apache Client"
-          }
+          "content": "ad1e1074b0bc050ad2a284afb179193b708bd7ed04197b4296277e1c8ddd21a7"
         }
       ],
       "properties": [
         {
-          "name": "cra:classification",
-          "value": "Default (Art. 32(1) Module A)"
-        },
-        {
-          "name": "cra:security_support_until",
-          "value": "2027-12"
-        },
-        {
-          "name": "cra:support_justification",
-          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
-        },
-        {
-          "name": "artifact:filename",
+          "name": "audit:artifact",
           "value": "ComputeMesh-Android.apk"
         },
         {
-          "name": "artifact:apk_sha256",
-          "value": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
-        },
-        {
-          "name": "artifact:aab_sha256",
-          "value": "ba1ab37d10967876a6eb7550994970ac5718913198283f1bb9f9333b9a48e861"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c"
+          "name": "audit:platform-sbom-sha256",
+          "value": "27de97ad10a958db7fe72c8d258e8b365f044e2c65c3b6d5e90e3976748e68cf"
         }
       ]
     },
     {
       "type": "application",
-      "name": "computemesh-nodeos-community",
-      "description": "ComputeMesh NodeOS Community Image (ISO/IMG.XZ)",
-      "version": "1.2.195",
-      "purl": "pkg:generic/computemesh-nodeos-community@1.2.195",
-      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "licenses": [
+      "name": "linux-x64",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:linux-x64",
+      "hashes": [
         {
-          "expression": "GPL-2.0-only AND MIT AND Apache-2.0"
+          "alg": "SHA-256",
+          "content": "c9f7d0f9851869580da487ca0e71908cc7f6f64d57af2e900aabbc8c7f7318a9"
         }
       ],
       "properties": [
         {
-          "name": "cra:classification",
-          "value": "Free Non-Commercial Open-Source Community Image (Recital 18 CRA)"
+          "name": "audit:artifact",
+          "value": "computemesh-linux-x86_64.tar.gz"
         },
         {
-          "name": "cra:security_support_until",
-          "value": "2027-12"
-        },
-        {
-          "name": "cra:support_justification",
-          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
-        },
-        {
-          "name": "artifact:filename",
-          "value": "computemesh-nodeos-x86_64.iso"
-        },
-        {
-          "name": "git_commit",
-          "value": "9f76cf43597e8fac800c74ed187177fe4eca0416"
-        },
-        {
-          "name": "artifact:iso_sha256",
-          "value": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
-        },
-        {
-          "name": "artifact:img_xz_sha256",
-          "value": "f053f3dc2e667e47b6025be8e466d149369d1f0d1777f7a44b3812e75aac0a6b"
-        },
-        {
-          "name": "artifact:runtime_sha256",
-          "value": "36359b6be76d6f2d68fe5717a43519aeff101569d7c4867cfd9b375fb3508fe0"
+          "name": "audit:platform-sbom-sha256",
+          "value": "3066b5d54a991a657e1817811d47cdad812255ec2c803bcdd74986183f1957c2"
         }
-      ],
+      ]
+    },
+    {
+      "type": "application",
+      "name": "nodeos-img",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:nodeos-img",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e"
+          "content": "3f1dafbf9e9ef45720d291944ec31a82073964b0ab6a90eaed8693dff9012bad"
         }
+      ],
+      "properties": [
+        {
+          "name": "audit:artifact",
+          "value": "computemesh-nodeos-x86_64.img.xz"
+        },
+        {
+          "name": "audit:platform-sbom-sha256",
+          "value": "66ac2b6b34a9bc45d649cb208303a7f8167238053cca8df60c2cc15eafa09ee8"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "nodeos-iso",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:nodeos-iso",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1455b95f54292818a7591bc0ceeb5bd135f100b259beb83ca2b6bc2fbe02e2f0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "audit:artifact",
+          "value": "computemesh-nodeos-x86_64.iso"
+        },
+        {
+          "name": "audit:platform-sbom-sha256",
+          "value": "7569339f05b4ce252e67984c5e3248a07169e815c28c03e0fc109d9d5b67be22"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "nodeos-runtime-x64",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:nodeos-runtime-x64",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "71e010ee3d95901c3c00f5dee8575e3c1e73b3209c82bfcb8a97c12855878f40"
+        }
+      ],
+      "properties": [
+        {
+          "name": "audit:artifact",
+          "value": "computemesh-nodeos-runtime-x86_64.tar.gz"
+        },
+        {
+          "name": "audit:platform-sbom-sha256",
+          "value": "b108afdffb32aa46607ba0ca85d3dc755a095908f6e413e072e27fe45cb207cd"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "windows-x64",
+      "version": "1.2.239",
+      "bom-ref": "computemesh:windows-x64",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f3a6e867a7ba32ae64ceb1d899e1b89a0525e76b8da27b0abf9ddee6b7187e0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "audit:artifact",
+          "value": "ComputeMesh-Setup-x64.exe"
+        },
+        {
+          "name": "audit:platform-sbom-sha256",
+          "value": "998abd0f77ed997cbd92601f62d84e7d076eb2078e36a910c90b7d30801d335a"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "computemesh:suite",
+      "dependsOn": [
+        "computemesh:android-aab",
+        "computemesh:android-apk",
+        "computemesh:linux-x64",
+        "computemesh:nodeos-img",
+        "computemesh:nodeos-iso",
+        "computemesh:nodeos-runtime-x64",
+        "computemesh:windows-x64"
       ]
     }
   ]

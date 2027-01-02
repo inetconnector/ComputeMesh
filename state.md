@@ -1,3 +1,25 @@
+## 2027-01-02 — Signed Release `v1.2.239` (Rebuilt from `d3d2ec87`, Verified SBOMs, OpenVEX & All Portal/Security Gates PASS)
+
+- **Source Commit Built:** `d3d2ec875b1606affb588443e1e23e37e6881660` (clean checkout including all P0/P1 security remediations: Ed25519 peer-authenticated atomic MCP ledger broadcast/sync, SSRF-hardened allowlisted sync-trigger, strict `Content-Length` + read-timeout handling, workspace-confined streaming archive extraction, `shell=False` MCP helper hardening, Bandit HIGH triage, and synchronized WebUI/Android assets).
+- **Rebuilt & Signed Release Artifacts (`portal/updates/version.json`, Ed25519 signature verified against pinned public key `0f559b72…1200f2bc`):**
+  - `ComputeMesh-Setup-x64.exe`: `97,884,009` bytes, SHA-256 `2f3a6e867a7ba32ae64ceb1d899e1b89a0525e76b8da27b0abf9ddee6b7187e0` (PyInstaller 6.22.3, `verify_no_imagemath` + `verify_timezone_data` PASS)
+  - `computemesh-linux-x86_64.tar.gz`: `82,217,666` bytes, SHA-256 `c9f7d0f9851869580da487ca0e71908cc7f6f64d57af2e900aabbc8c7f7318a9`
+  - `computemesh-nodeos-runtime-x86_64.tar.gz`: `82,217,016` bytes, SHA-256 `71e010ee3d95901c3c00f5dee8575e3c1e73b3209c82bfcb8a97c12855878f40`
+  - `computemesh-nodeos-x86_64.iso`: `854,589,440` bytes, SHA-256 `1455b95f54292818a7591bc0ceeb5bd135f100b259beb83ca2b6bc2fbe02e2f0`
+  - `computemesh-nodeos-x86_64.img.xz`: `837,667,744` bytes, SHA-256 `3f1dafbf9e9ef45720d291944ec31a82073964b0ab6a90eaed8693dff9012bad`
+  - `computemesh-nodeos-x86_64.provenance.json`: `723` bytes, SHA-256 `2495093c4fb47f2d4601a15cdcb44ff6626ab70968f51f6f72cc76fe016dc46a`
+  - `install.sh`: `13,076` bytes, SHA-256 `4bcd06c0592179566a5c507e063bad9ec67f5455c46712dbb64caae6f0333623`
+  - `ComputeMesh-Android.apk`: `45,464,482` bytes, SHA-256 `ad1e1074b0bc050ad2a284afb179193b708bd7ed04197b4296277e1c8ddd21a7` (production-signed, verified against `649a7ec8…ab8ec0f`)
+  - `ComputeMesh-Android.aab`: `34,762,826` bytes, SHA-256 `af7f4318cddba2f19951d52cd34d9c12148ded301b4525ec8c136a6e71d8723a` (production-signed, verified against `649a7ec8…ab8ec0f`)
+  - `ComputeMesh-Android.json`: `781` bytes, SHA-256 `a50ec947ba4618b83337601a860d31ace307ee69b63de332c9d1bf531bb25a6d`
+- **SBOM & OpenVEX:** All 7 platform CycloneDX 1.6 SBOMs + `computemesh-suite.cdx.json` regenerated on final bytes, strict CycloneDX 1.6 schema validated (`8/8 PASS`), `check_release_sbom` (`RELEASE_SBOM_BINDINGS_PASS`, exit 0); `portal/security/vex.json` updated with artifact-bound `not_affected` (`vulnerable_code_not_present`) statement for `CVE-2026-137940` on the verified Windows EXE hash.
+- **Release Gate Verification:**
+  - `check_portal_i18n.py --publish` (WSL Node): **`PORTAL_GATE_PASS`** (exit 0)
+  - `check_portal_routes.py`: **43 pages, 0 issues** (13 external domains unverified, exit 0)
+  - `COMPUTEMESH_BROWSER_E2E=1 pytest test_portal_pages_browser.py test_portal_image_assets.py test_signed_portal_bundle.py test_security_audit_fixes.py test_gateway_ledger_p0_security.py test_p1_security_hardening.py`: **61 passed** (exit 0, including `test_release_manifest_sha256_binary_integrity`)
+  - `test_check_portal_i18n.py` (WSL Node): **4/4 OK** (exit 0)
+- **Open External Evidence:** Google Play Console app-signing certificate confirmation and physical multi-host/WAN acceptance (Issue #65: `BLOCKED_EXTERNAL_SERVER_OR_DEVICE`) remain separate external evidence items.
+
 ## 2027-01-01 — Local CRA remediation candidate
 
 ### Follow-up, 2027-01-02

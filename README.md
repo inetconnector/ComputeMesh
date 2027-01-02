@@ -1,5 +1,17 @@
 # ComputeMesh
 
+## Release `v1.2.239` (2027-01-02)
+
+All 7 platform release artifacts (Windows `ComputeMesh-Setup-x64.exe`, Linux
+`computemesh-linux-x86_64.tar.gz`, NodeOS ISO/IMG.XZ/runtime, Android
+production-signed `.apk`/`.aab` verified against `649a7ec8…ab8ec0f`, and
+`install.sh`) were rebuilt from clean commit `d3d2ec87` (including all P0/P1
+security remediations), hashed, and cryptographically signed in
+`portal/updates/version.json`. All 8 CycloneDX 1.6 SBOMs (`portal/sbom/*.cdx.json`)
+and `portal/security/vex.json` are bound to the final artifact hashes and pass
+strict schema validation, `check_release_sbom`, `check_portal_i18n.py --publish`,
+`check_portal_routes.py`, browser E2E, and security regression suites.
+
 ## Release review follow-up, 2027-01-02
 
 WebUI branding and Android asset revisions are synchronized, routing

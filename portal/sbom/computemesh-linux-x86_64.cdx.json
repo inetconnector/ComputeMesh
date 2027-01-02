@@ -1,102 +1,303 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:71f39b6e-d242-4001-8a88-12e77f0ffc97",
-  "version": 2,
+  "version": 1,
   "metadata": {
-    "timestamp": "2026-12-31T13:05:00Z",
     "component": {
       "type": "application",
-      "name": "computemesh-linux-x86_64",
-      "description": "ComputeMesh Linux x86_64 Runtime",
-      "version": "1.2.193",
-      "purl": "pkg:generic/computemesh-linux-x86_64@1.2.193",
-      "publisher": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "licenses": [
-        {
-          "license": {
-            "name": "Commercial / MIT-Apache Client"
-          }
-        }
-      ],
+      "name": "ComputeMesh Linux runtime environment",
+      "bom-ref": "computemesh-linux-runtime",
       "properties": [
         {
-          "name": "cra:classification",
-          "value": "Default (Art. 32(1) Module A)"
+          "name": "audit:scope",
+          "value": "Installed locked Python distributions on Linux x86_64. Excludes OS, Python interpreter, pip and native library internals."
         },
         {
-          "name": "cra:security_support_until",
-          "value": "2027-12"
+          "name": "audit:python",
+          "value": "3.14.4"
         },
         {
-          "name": "cra:support_justification",
-          "value": "Art. 13(8) sentence 2 CRA (12m rapid-release lifecycle)"
+          "name": "audit:lock-sha256",
+          "value": "8df38fefa0f0fc09cb4cae3423c2b5b8ed59e5da3aaa33b04e15acb124cfc281"
         },
         {
-          "name": "artifact:filename",
+          "name": "audit:source-commit",
+          "value": "d3d2ec875b1606affb588443e1e23e37e6881660"
+        },
+        {
+          "name": "audit:artifact",
           "value": "computemesh-linux-x86_64.tar.gz"
         },
         {
-          "name": "git_commit",
-          "value": "21f622962d0666e398837ca7047433acb70bca73"
+          "name": "audit:review-required",
+          "value": "Verify source provenance, completeness, licenses, native components and vulnerability assessment before release."
         },
         {
-          "name": "artifact:sha256",
-          "value": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
+          "name": "audit:status",
+          "value": "artifact-verified-release"
+        },
+        {
+          "name": "audit:source-commit-pinned",
+          "value": "d3d2ec875b1606affb588443e1e23e37e6881660"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
+          "content": "c9f7d0f9851869580da487ca0e71908cc7f6f64d57af2e900aabbc8c7f7318a9"
         }
-      ]
-    },
-    "supplier": {
-      "name": "InetConnector.com \u2014 Herbert Daniel Frede",
-      "url": [
-        "https://inetconnector.com/",
-        "https://inetconnector.com/cra/"
       ],
-      "contact": [
-        {
-          "email": "security@inetconnector.com"
-        }
-      ]
+      "version": "1.2.239"
     }
   },
   "components": [
     {
       "type": "library",
-      "name": "llama.cpp",
-      "version": "v0.4.1",
+      "name": "cbor2",
+      "version": "5.9.0",
+      "purl": "pkg:pypi/cbor2@5.9.0",
+      "bom-ref": "pkg:pypi/cbor2@5.9.0",
       "licenses": [
         {
           "expression": "MIT"
         }
-      ],
-      "purl": "pkg:github/ggerganov/llama.cpp@v0.4.1"
+      ]
     },
     {
-      "type": "file",
-      "name": "computemesh-linux-x86_64.tar.gz",
-      "version": "1.2.193",
-      "hashes": [
+      "type": "library",
+      "name": "certifi",
+      "version": "2026.11.20",
+      "purl": "pkg:pypi/certifi@2026.11.20",
+      "bom-ref": "pkg:pypi/certifi@2026.11.20"
+    },
+    {
+      "type": "library",
+      "name": "cffi",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/cffi@2.1.1",
+      "bom-ref": "pkg:pypi/cffi@2.1.1",
+      "licenses": [
         {
-          "alg": "SHA-256",
-          "content": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5"
+          "expression": "MIT-0"
         }
       ]
     },
     {
-      "type": "file",
-      "name": "install.sh",
-      "version": "1.2.193",
-      "hashes": [
+      "type": "library",
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "purl": "pkg:pypi/charset-normalizer@3.5.3",
+      "bom-ref": "pkg:pypi/charset-normalizer@3.5.3"
+    },
+    {
+      "type": "library",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2",
+      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "licenses": [
         {
-          "alg": "SHA-256",
-          "content": "79352dc26c12efe0b4182e7ed24938a64dbe8f232922899187e1cfc8fa27ef88"
+          "expression": "Apache-2.0 OR BSD-3-Clause"
         }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "idna",
+      "version": "3.22",
+      "purl": "pkg:pypi/idna@3.22",
+      "bom-ref": "pkg:pypi/idna@3.22",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pyasn1",
+      "version": "0.6.5",
+      "purl": "pkg:pypi/pyasn1@0.6.5",
+      "bom-ref": "pkg:pypi/pyasn1@0.6.5"
+    },
+    {
+      "type": "library",
+      "name": "pyasn1-modules",
+      "version": "0.4.2",
+      "purl": "pkg:pypi/pyasn1-modules@0.4.2",
+      "bom-ref": "pkg:pypi/pyasn1-modules@0.4.2"
+    },
+    {
+      "type": "library",
+      "name": "pycparser",
+      "version": "3.13",
+      "purl": "pkg:pypi/pycparser@3.13",
+      "bom-ref": "pkg:pypi/pycparser@3.13",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pyopenssl",
+      "version": "26.5.1",
+      "purl": "pkg:pypi/pyopenssl@26.5.1",
+      "bom-ref": "pkg:pypi/pyopenssl@26.5.1"
+    },
+    {
+      "type": "library",
+      "name": "qrcode",
+      "version": "8.2",
+      "purl": "pkg:pypi/qrcode@8.2",
+      "bom-ref": "pkg:pypi/qrcode@8.2"
+    },
+    {
+      "type": "library",
+      "name": "requests",
+      "version": "2.34.2",
+      "purl": "pkg:pypi/requests@2.34.2",
+      "bom-ref": "pkg:pypi/requests@2.34.2"
+    },
+    {
+      "type": "library",
+      "name": "stripe",
+      "version": "15.6.2",
+      "purl": "pkg:pypi/stripe@15.6.2",
+      "bom-ref": "pkg:pypi/stripe@15.6.2"
+    },
+    {
+      "type": "library",
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "bom-ref": "pkg:pypi/typing-extensions@4.16.0",
+      "licenses": [
+        {
+          "expression": "PSF-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "urllib3",
+      "version": "2.8.1",
+      "purl": "pkg:pypi/urllib3@2.8.1",
+      "bom-ref": "pkg:pypi/urllib3@2.8.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "webauthn",
+      "version": "2.8.0",
+      "purl": "pkg:pypi/webauthn@2.8.0",
+      "bom-ref": "pkg:pypi/webauthn@2.8.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "computemesh-linux-runtime",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2",
+        "pkg:pypi/qrcode@8.2",
+        "pkg:pypi/stripe@15.6.2",
+        "pkg:pypi/webauthn@2.8.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/cbor2@5.9.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/certifi@2026.11.20",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/cffi@2.1.1",
+      "dependsOn": [
+        "pkg:pypi/pycparser@3.13"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/charset-normalizer@3.5.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/cryptography@50.0.2",
+      "dependsOn": [
+        "pkg:pypi/cffi@2.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/idna@3.22",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pyasn1@0.6.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pyasn1-modules@0.4.2",
+      "dependsOn": [
+        "pkg:pypi/pyasn1@0.6.5"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pycparser@3.13",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pyopenssl@26.5.1",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/qrcode@8.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/requests@2.34.2",
+      "dependsOn": [
+        "pkg:pypi/certifi@2026.11.20",
+        "pkg:pypi/charset-normalizer@3.5.3",
+        "pkg:pypi/idna@3.22",
+        "pkg:pypi/urllib3@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/stripe@15.6.2",
+      "dependsOn": [
+        "pkg:pypi/requests@2.34.2",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/typing-extensions@4.16.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/urllib3@2.8.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/webauthn@2.8.0",
+      "dependsOn": [
+        "pkg:pypi/cbor2@5.9.0",
+        "pkg:pypi/cryptography@50.0.2",
+        "pkg:pypi/pyasn1-modules@0.4.2",
+        "pkg:pypi/pyasn1@0.6.5",
+        "pkg:pypi/pyopenssl@26.5.1"
       ]
     }
   ]

@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://inetconnector.com/security/vex.json",
   "author": "ComputeMesh security review",
-  "timestamp": "2027-01-01T18:01:11.629324+00:00",
-  "version": 3,
+  "timestamp": "2027-01-02T17:08:27.124771+00:00",
+  "version": 4,
   "statements": [
     {
       "vulnerability": {
@@ -113,6 +113,22 @@
       ],
       "status": "under_investigation",
       "status_notes": "OSV package-version match for PyPI cryptography 45.0.7. Product exploitability remains under review."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137940",
+        "aliases": [
+          "GHSA-rr9w-vmjp-9cg9"
+        ]
+      },
+      "products": [
+        {
+          "@id": "urn:sha256:2f3a6e867a7ba32ae64ceb1d899e1b89a0525e76b8da27b0abf9ddee6b7187e0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The verified v1.2.239 PyInstaller archive (built from d3d2ec87) excludes PIL.ImageMath and _imagingmath and passed verify_no_imagemath(). Applies strictly to this artifact hash and excludes external Python installations."
     }
   ]
 }

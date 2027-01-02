@@ -1,63 +1,63 @@
 {
-  "version": "1.2.195",
-  "release_date": "2026-12-31T13:19:36.903826+00:00",
+  "version": "1.2.239",
+  "release_date": "2027-01-02T17:07:47.280419+00:00",
   "min_compatible_version": "1.0.0",
   "public_key": "0f559b72426bc24e12bd67790af054b2dba713bf0deb1bcc2faf0dfa1200f2bc",
   "platforms": {
     "windows-x64": {
       "filename": "ComputeMesh-Setup-x64.exe",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Setup-x64.exe",
-      "sha256": "879d9d82733f3ced45e6f60370842a9ae383eba82307dacc82b36161b089b075",
-      "size_bytes": 115996886
+      "sha256": "2f3a6e867a7ba32ae64ceb1d899e1b89a0525e76b8da27b0abf9ddee6b7187e0",
+      "size_bytes": 97884009
     },
     "linux-x64": {
       "filename": "computemesh-linux-x86_64.tar.gz",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-linux-x86_64.tar.gz",
-      "sha256": "d68a8fe574260f05bc5312b745fcb43f198c22f21d4164a01f9a0ad3a8c309b5",
-      "size_bytes": 82164093
+      "sha256": "c9f7d0f9851869580da487ca0e71908cc7f6f64d57af2e900aabbc8c7f7318a9",
+      "size_bytes": 82217666
     },
     "nodeos-iso": {
       "filename": "computemesh-nodeos-x86_64.iso",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-nodeos-x86_64.iso",
-      "sha256": "7416768d3462e54e6a8aeb0fb28c978fd7aad27b86863590aaa4c558e2e46d0e",
+      "sha256": "1455b95f54292818a7591bc0ceeb5bd135f100b259beb83ca2b6bc2fbe02e2f0",
       "size_bytes": 854589440
     },
     "nodeos-img": {
       "filename": "computemesh-nodeos-x86_64.img.xz",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-nodeos-x86_64.img.xz",
-      "sha256": "f053f3dc2e667e47b6025be8e466d149369d1f0d1777f7a44b3812e75aac0a6b",
-      "size_bytes": 838287284
+      "sha256": "3f1dafbf9e9ef45720d291944ec31a82073964b0ab6a90eaed8693dff9012bad",
+      "size_bytes": 837667744
     },
     "nodeos-runtime-x64": {
       "filename": "computemesh-nodeos-runtime-x86_64.tar.gz",
       "url": "https://mesh.inetconnector.com/downloads/computemesh-nodeos-runtime-x86_64.tar.gz",
-      "sha256": "36359b6be76d6f2d68fe5717a43519aeff101569d7c4867cfd9b375fb3508fe0",
-      "size_bytes": 82064712
+      "sha256": "71e010ee3d95901c3c00f5dee8575e3c1e73b3209c82bfcb8a97c12855878f40",
+      "size_bytes": 82217016
     },
     "installer-script": {
       "filename": "install.sh",
       "url": "https://mesh.inetconnector.com/downloads/install.sh",
-      "sha256": "79352dc26c12efe0b4182e7ed24938a64dbe8f232922899187e1cfc8fa27ef88",
-      "size_bytes": 7398
+      "sha256": "4bcd06c0592179566a5c507e063bad9ec67f5455c46712dbb64caae6f0333623",
+      "size_bytes": 13076
     },
     "android-apk": {
       "filename": "ComputeMesh-Android.apk",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Android.apk",
-      "sha256": "5cb2dd09d2b9fd4f11160100799c77cfc1882dd785bccf4e08d4a1c5f342de6c",
-      "size_bytes": 46789333
+      "sha256": "ad1e1074b0bc050ad2a284afb179193b708bd7ed04197b4296277e1c8ddd21a7",
+      "size_bytes": 45464482
     },
     "android-aab": {
       "filename": "ComputeMesh-Android.aab",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Android.aab",
-      "sha256": "ba1ab37d10967876a6eb7550994970ac5718913198283f1bb9f9333b9a48e861",
-      "size_bytes": 36010610
+      "sha256": "af7f4318cddba2f19951d52cd34d9c12148ded301b4525ec8c136a6e71d8723a",
+      "size_bytes": 34762826
     },
     "android-release-metadata": {
       "filename": "ComputeMesh-Android.json",
       "url": "https://mesh.inetconnector.com/downloads/ComputeMesh-Android.json",
-      "sha256": "3cbdbf9a5bf2b6fa4d3235b5a6abf51c31b5954933570df4d0bca127c87cf702",
-      "size_bytes": 761
+      "sha256": "a50ec947ba4618b83337601a860d31ace307ee69b63de332c9d1bf531bb25a6d",
+      "size_bytes": 781
     }
   },
-  "signature": "dba04b5de72a9fbc6cb62e9aa05e89d462ca424c1a8a519aba61004d8d56a58c99e6422bacf3a0b790fd90bc83e9a0f889770b24d4a3a2f01e738debf69d3107"
+  "signature": "8287ec0608c2112537ca46676e201fb408f547f27426fba73d83a0a784f64012bf192880df9e819e6bcdd1577ebee9d5423dd3f67acbed14829be96b8b4b1c05"
 }
