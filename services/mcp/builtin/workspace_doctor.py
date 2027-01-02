@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 import subprocess
 import time
 from typing import Any
@@ -14,14 +15,18 @@ log = logging.getLogger("computemesh.mcp.doctor")
 
 def _check_command_version(cmd: str, version_flag: str = "--version", timeout: float = 3.0) -> tuple[bool, str, int]:
     t0 = time.time()
+    resolved = cmd if os.path.isfile(cmd) else shutil.which(cmd)
+    if not resolved:
+        return False, "Nicht gefunden / Nicht im PATH", int((time.time() - t0) * 1000)
     try:
         proc = subprocess.run(
-            [cmd, version_flag],
-            check=False, stdout=subprocess.PIPE,
+            [resolved, version_flag],
+            check=False,
+            stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
             timeout=timeout,
-            shell=True,
+            shell=False,
         )
         latency = int((time.time() - t0) * 1000)
         out = (proc.stdout or "").strip().splitlines()[0] if proc.stdout else "Verfügbar"

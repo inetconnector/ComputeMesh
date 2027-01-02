@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,8 @@ import time
 from typing import Any
 
 log = logging.getLogger("computemesh.mcp.tool_installer")
+
+_VALID_PKG_NAME_RE = re.compile(r"^[A-Za-z0-9@][A-Za-z0-9._/@-]{0,127}$")
 
 KNOWN_TOOLS = {
     "pytest": {"manager": "pip", "pkg": "pytest"},
@@ -67,16 +70,24 @@ def detect_missing_tools(tool_names: list[str] | None = None) -> dict[str, Any]:
 
 
 def install_dev_tool(tool_name: str, package_manager: str | None = None) -> dict[str, Any]:
-    """Installs a requested Python or CLI developer tool safely."""
+    """Installs a requested Python or CLI developer tool safely without shell interpolation."""
     clean_name = str(tool_name or "").strip().lower()
+    if not clean_name or clean_name.startswith("-") or ".." in clean_name or not _VALID_PKG_NAME_RE.fullmatch(clean_name):
+        return {"error": f"Ungültiger Tool-/Paketname '{tool_name}'.", "success": False}
+
     rec = KNOWN_TOOLS.get(clean_name, {})
-    mgr = package_manager or rec.get("manager", "pip")
-    pkg = rec.get("pkg", clean_name)
+    mgr = str(package_manager or rec.get("manager", "pip")).strip().lower()
+    pkg = str(rec.get("pkg", clean_name)).strip()
+    if not pkg or pkg.startswith("-") or ".." in pkg or not _VALID_PKG_NAME_RE.fullmatch(pkg):
+        return {"error": f"Ungültiger Paketbezeichner '{pkg}'.", "success": False}
 
     if mgr == "pip":
-        cmd = [sys.executable, "-m", "pip", "install", pkg]
+        cmd = [sys.executable, "-m", "pip", "install", "--", pkg]
     elif mgr == "npm":
-        cmd = ["npm", "install", "-g", pkg]
+        npm_bin = shutil.which("npm")
+        if not npm_bin:
+            return {"error": "npm wurde nicht im PATH gefunden.", "success": False}
+        cmd = [npm_bin, "install", "-g", "--", pkg]
     else:
         return {"error": f"Automatisierte Installation via '{mgr}' erfordert manuelle Ausführung: 'winget install {pkg}'", "success": False}
 
@@ -84,10 +95,11 @@ def install_dev_tool(tool_name: str, package_manager: str | None = None) -> dict
     try:
         proc = subprocess.run(
             cmd,
-            check=False, capture_output=True,
+            check=False,
+            capture_output=True,
             text=True,
             timeout=60.0,
-            shell=True,
+            shell=False,
         )
         elapsed = round(time.time() - t0, 2)
         return {

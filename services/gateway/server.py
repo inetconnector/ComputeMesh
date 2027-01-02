@@ -862,6 +862,126 @@ class GatewayHandler(BaseHTTPRequestHandler):
             self._send_error_response(error_message or "Operator authentication required", "authentication_error", status)
         return allowed
 
+    def _read_request_body(self, *, required: bool = True) -> tuple[bytes | None, bool]:
+        """Validate Content-Length / Transfer-Encoding headers and read body with bounded timeout."""
+        transfer_encoding = self.headers.get("Transfer-Encoding")
+        raw_cl_values = self.headers.get_all("Content-Length") or []
+
+        if transfer_encoding is not None and str(transfer_encoding).strip():
+            self.close_connection = True
+            self._send_error_response(
+                "Unsupported or conflicting Transfer-Encoding header",
+                "invalid_request_error",
+                HTTPStatus.BAD_REQUEST,
+            )
+            return None, False
+
+        if len(raw_cl_values) > 1:
+            self.close_connection = True
+            self._send_error_response(
+                "Conflicting Content-Length headers",
+                "invalid_request_error",
+                HTTPStatus.BAD_REQUEST,
+            )
+            return None, False
+
+        if not raw_cl_values:
+            if required:
+                self._send_error_response(
+                    "Content-Length header required",
+                    "invalid_request_error",
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return None, False
+            return b"", True
+
+        raw_cl = str(raw_cl_values[0]).strip()
+        if not raw_cl or "," in raw_cl or raw_cl.startswith("+"):
+            self.close_connection = True
+            self._send_error_response(
+                "Invalid Content-Length header",
+                "invalid_request_error",
+                HTTPStatus.BAD_REQUEST,
+            )
+            return None, False
+
+        try:
+            content_length = int(raw_cl)
+        except ValueError:
+            self.close_connection = True
+            self._send_error_response(
+                "Invalid Content-Length header",
+                "invalid_request_error",
+                HTTPStatus.BAD_REQUEST,
+            )
+            return None, False
+
+        if content_length < 0:
+            self.close_connection = True
+            self._send_error_response(
+                "Invalid negative Content-Length header",
+                "invalid_request_error",
+                HTTPStatus.BAD_REQUEST,
+            )
+            return None, False
+
+        if content_length > MAX_REQUEST_PAYLOAD_BYTES:
+            self.close_connection = True
+            self._send_error_response(
+                f"Payload exceeds maximum allowed size ({MAX_REQUEST_PAYLOAD_BYTES} bytes)",
+                "payload_too_large",
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+            )
+            return None, False
+
+        if content_length == 0:
+            return b"", True
+
+        try:
+            read_timeout = float(os.environ.get("COMPUTEMESH_GATEWAY_READ_TIMEOUT_SECONDS", "15.0"))
+        except ValueError:
+            read_timeout = 15.0
+        read_timeout = min(120.0, max(0.1, read_timeout))
+
+        conn = getattr(self, "connection", None)
+        prev_timeout = None
+        timeout_applied = False
+        if conn is not None and hasattr(conn, "gettimeout") and hasattr(conn, "settimeout"):
+            try:
+                prev_timeout = conn.gettimeout()
+                conn.settimeout(read_timeout)
+                timeout_applied = True
+            except OSError:
+                timeout_applied = False
+
+        try:
+            raw_body = self.rfile.read(content_length)
+        except TimeoutError:
+            self.close_connection = True
+            self._send_error_response(
+                "Request body read timed out",
+                "request_timeout",
+                HTTPStatus.REQUEST_TIMEOUT,
+            )
+            return None, False
+        finally:
+            if timeout_applied and conn is not None:
+                try:
+                    conn.settimeout(prev_timeout)
+                except OSError:
+                    pass
+
+        if len(raw_body) < content_length:
+            self.close_connection = True
+            self._send_error_response(
+                "Incomplete request body",
+                "invalid_request_error",
+                HTTPStatus.BAD_REQUEST,
+            )
+            return None, False
+
+        return raw_body, True
+
     def _stream_agent_events_sse(
         self,
         store: AgentSessionStore,
@@ -1015,12 +1135,10 @@ class GatewayHandler(BaseHTTPRequestHandler):
             relative = clean_path[len(ws_prefix):].strip("/").split("/") if clean_path[len(ws_prefix):].strip("/") else []
             ws_target = relative[0] if relative else (query.get("id", [""])[0].strip() or query.get("path", [""])[0].strip())
 
-            # Read optional JSON body
-            try:
-                content_length = int(self.headers.get("Content-Length", 0))
-            except (ValueError, TypeError):
-                content_length = 0
-            raw_body = self.rfile.read(content_length) if content_length > 0 else b""
+            # Read optional JSON body with strict Content-Length validation
+            raw_body, ok_body = self._read_request_body(required=False)
+            if not ok_body or raw_body is None:
+                return
             body = {}
             if raw_body:
                 try:
@@ -1903,9 +2021,16 @@ class GatewayHandler(BaseHTTPRequestHandler):
 
         if clean_path in ("/v1/mcp/ledger/blocks", "/api/v1/mcp/ledger/blocks", "/mcp/ledger/blocks"):
             from services.mcp.ledger import get_compact_ledger
+            try:
+                offset = int(query.get("offset", [0])[0])
+                limit = int(query.get("limit", [20])[0])
+            except (ValueError, TypeError):
+                self._send_error_response("Ungültige offset/limit Query-Parameter", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
+            if offset < 0 or limit < 1 or limit > 100:
+                self._send_error_response("Query-Parameter offset (>=0) oder limit (1..100) außerhalb des zulässigen Bereichs", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
             ledger = get_compact_ledger()
-            offset = int(query.get("offset", [0])[0])
-            limit = int(query.get("limit", [20])[0])
             blocks = ledger.get_blocks_slice(offset=offset, limit=limit)
             self._send_json({"blocks": blocks, "stats": ledger.get_stats()})
             return
@@ -1915,6 +2040,8 @@ class GatewayHandler(BaseHTTPRequestHandler):
             raw_idx = clean_path.split("/")[-1]
             try:
                 b_idx = int(raw_idx)
+                if b_idx < 0:
+                    raise ValueError("negative block index")
                 b_data = get_compact_ledger().get_block_by_index(b_idx, include_receipts=True)
                 if not b_data:
                     self._send_error_response(f"Block #{b_idx} nicht gefunden", "not_found", HTTPStatus.NOT_FOUND)
@@ -1926,7 +2053,10 @@ class GatewayHandler(BaseHTTPRequestHandler):
 
         if clean_path.startswith(("/v1/mcp/ledger/receipts/", "/api/v1/mcp/ledger/receipts/")):
             from services.mcp.ledger import get_compact_ledger
-            receipt_id = clean_path.split("/")[-1]
+            receipt_id = clean_path.split("/")[-1].strip()
+            if not receipt_id or len(receipt_id) > 128 or any(ord(c) < 32 for c in receipt_id):
+                self._send_error_response("Ungültige receipt_id", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
             r_data = get_compact_ledger().get_receipt(receipt_id)
             if not r_data:
                 self._send_error_response(f"Proof-of-Execution Receipt '{receipt_id}' nicht gefunden", "not_found", HTTPStatus.NOT_FOUND)
@@ -1936,9 +2066,37 @@ class GatewayHandler(BaseHTTPRequestHandler):
 
         if clean_path in ("/v1/mcp/ledger/sync", "/api/v1/mcp/ledger/sync"):
             from services.mcp.ledger.sync import get_ledger_sync_engine
-            since = int(query.get("since", [-1])[0])
-            limit = int(query.get("limit", [50])[0])
-            sync_blocks = get_ledger_sync_engine().get_blocks_since(since_index=since, limit=limit)
+            sync_engine = get_ledger_sync_engine()
+            has_peer_hdrs = any(
+                self.headers.get(h)
+                for h in ("X-Ledger-Peer-Id", "X-Ledger-Signature", "X-Ledger-Nonce", "X-Ledger-Timestamp")
+            )
+            if has_peer_hdrs:
+                ok_peer, _peer, err_peer, status_peer = sync_engine.authenticate_sync_request(
+                    method="GET",
+                    path=clean_path,
+                    headers=self.headers,
+                )
+                if not ok_peer:
+                    self._send_error_response(
+                        err_peer or "Peer authentication required for ledger sync",
+                        "authentication_error",
+                        HTTPStatus(status_peer),
+                    )
+                    return
+            elif not self._require_mcp_admin():
+                return
+
+            try:
+                since = int(query.get("since", [-1])[0])
+                limit = int(query.get("limit", [50])[0])
+            except (ValueError, TypeError):
+                self._send_error_response("Ungültige since/limit Query-Parameter", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
+            if since < -1 or limit < 1 or limit > 100:
+                self._send_error_response("Query-Parameter since (>=-1) oder limit (1..100) außerhalb des zulässigen Bereichs", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
+            sync_blocks = sync_engine.get_blocks_since(since_index=since, limit=limit)
             self._send_json({"blocks": sync_blocks, "count": len(sync_blocks)})
             return
 
@@ -2317,26 +2475,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if self._is_custom_tool_path(clean_path) and not self._require_mcp_admin():
             return
 
-        content_length_hdr = self.headers.get("Content-Length")
-        if not content_length_hdr:
-            self._send_error_response("Content-Length header required", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+        raw_body, ok_body = self._read_request_body(required=True)
+        if not ok_body or raw_body is None:
             return
-
-        try:
-            content_length = int(content_length_hdr)
-        except ValueError:
-            self._send_error_response("Invalid Content-Length header", "invalid_request_error", HTTPStatus.BAD_REQUEST)
-            return
-
-        if content_length > MAX_REQUEST_PAYLOAD_BYTES:
-            self._send_error_response(
-                f"Payload exceeds maximum allowed size ({MAX_REQUEST_PAYLOAD_BYTES} bytes)",
-                "payload_too_large",
-                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-            )
-            return
-
-        raw_body = self.rfile.read(content_length)
 
         if clean_path in ("/v1/billing/webhook", "/api/v1/billing/webhook", "/api/billing/webhook", "/billing/webhook"):
             res, err, status = self.billing_routes.handle_post_webhook(self.headers, raw_body)
@@ -3910,25 +4051,79 @@ class GatewayHandler(BaseHTTPRequestHandler):
 
         if clean_path in ("/v1/mcp/ledger/blocks/broadcast", "/api/v1/mcp/ledger/blocks/broadcast"):
             from services.mcp.ledger.sync import get_ledger_sync_engine
+            sync_engine = get_ledger_sync_engine()
+            allowed, auth_peer, auth_err, auth_status = sync_engine.authenticate_broadcast_request(
+                method="POST",
+                path=clean_path,
+                headers=self.headers,
+                raw_body=raw_body,
+            )
+            if not allowed or auth_peer is None:
+                self._send_error_response(
+                    auth_err or "Peer authentication required for ledger broadcast",
+                    "authentication_error",
+                    HTTPStatus(auth_status),
+                )
+                return
+            if not isinstance(body, dict):
+                self._send_error_response("JSON-Objekt erforderlich", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
             b_data = body.get("block")
             r_data = body.get("receipts", [])
-            if not b_data:
+            if not isinstance(b_data, dict):
                 self._send_error_response("block payload erforderlich", "invalid_request_error", HTTPStatus.BAD_REQUEST)
                 return
-            ok, msg = get_ledger_sync_engine().ingest_remote_block(b_data, r_data)
-            status_code = HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST
+            signer_peer_id = body.get("signer_peer_id")
+            block_signature = body.get("block_signature")
+            ok, msg = sync_engine.ingest_remote_block(
+                b_data,
+                r_data,
+                signer_peer_id=signer_peer_id,
+                block_signature=block_signature,
+                require_signer_id=auth_peer.peer_id,
+            )
+            if ok:
+                status_code = HTTPStatus.OK
+            elif "Konflikt" in msg:
+                status_code = HTTPStatus.CONFLICT
+            else:
+                status_code = HTTPStatus.BAD_REQUEST
             self._send_json({"status": "ok" if ok else "error", "message": msg, "block_index": b_data.get("index")}, status_code)
             return
 
         if clean_path in ("/v1/mcp/ledger/sync-trigger", "/api/v1/mcp/ledger/sync-trigger"):
-            from services.mcp.ledger.sync import get_ledger_sync_engine
-            peer_url = str(body.get("peer_url", "")).strip()
-            if not peer_url:
-                self._send_error_response("peer_url Parameter erforderlich", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+            if not self._require_mcp_admin():
                 return
-            auth_t = str(body.get("auth_token", "")).strip() or None
-            res = get_ledger_sync_engine().sync_from_peer(peer_url=peer_url, auth_token=auth_t)
-            self._send_json(res)
+            if not isinstance(body, dict):
+                self._send_error_response("JSON-Objekt erforderlich", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
+            if body.get("peer_url") is not None or body.get("auth_token") is not None:
+                self._send_error_response(
+                    "Arbitrary peer_url and auth_token are not permitted; specify a server-configured peer_id",
+                    "invalid_request_error",
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return
+            peer_id = str(body.get("peer_id", "")).strip()
+            if not peer_id:
+                self._send_error_response("peer_id Parameter erforderlich", "invalid_request_error", HTTPStatus.BAD_REQUEST)
+                return
+            from services.mcp.ledger.sync import get_ledger_sync_engine
+            res = get_ledger_sync_engine().sync_from_peer(peer_id=peer_id)
+            if res.get("success"):
+                self._send_json(res, HTTPStatus.OK)
+            else:
+                err_text = str(res.get("error", ""))
+                if "Keine serverseitig konfigurierten Ledger-Peers" in err_text:
+                    err_status = HTTPStatus.SERVICE_UNAVAILABLE
+                elif any(
+                    marker in err_text
+                    for marker in ("Unbekannter Ledger-Peer", "widerrufen", "Sync-Scope", "Sicherheitsrichtlinie", "Allowlist")
+                ):
+                    err_status = HTTPStatus.FORBIDDEN
+                else:
+                    err_status = HTTPStatus.BAD_GATEWAY
+                self._send_json(res, err_status)
             return
 
         # MCP Custom Tools Creation, Execution & Deletion

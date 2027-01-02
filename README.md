@@ -1,5 +1,18 @@
 # ComputeMesh
 
+## Release review follow-up, 2027-01-02
+
+WebUI branding and Android asset revisions are synchronized, routing
+regression fixtures use the current model allowlist, and the P0/P1 security
+remediations (Ed25519 peer-authenticated atomic MCP ledger broadcast/sync,
+SSRF-hardened allowlisted sync-trigger, strict `Content-Length` / read-timeout
+handling, hardened workspace-confined archive extraction, `shell=False` in
+MCP helper tools, and Bandit HIGH triage) are implemented and locally verified.
+The existing signed manifest remains 1.2.195. Release stays NO-GO until clean
+artifact rebuild, SBOM/VEX update, and manifest signing are completed.
+
+
+
 ## Local release review, 2027-01-02
 
 The 1.2.239 local builds produced eight schema-valid SBOM review candidates.

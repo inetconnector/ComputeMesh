@@ -954,6 +954,7 @@ class AgentsPlatformRuntime:
         timeout_seconds: float = 120.0,
         scheduling_policy: WorkerSchedulingPolicy | None = None,
         preflight: Callable[[Any, Any], bool] | None = None,
+        is_owner: bool = False,
     ) -> MeshAgentWorker:
         """Build a worker whose model calls route through authenticated NodeOS.
 
@@ -989,7 +990,7 @@ class AgentsPlatformRuntime:
             return AgentWorkerRequest(
                 model=model,
                 llm_caller=caller,
-                is_owner=True,
+                is_owner=bool(is_owner),
                 max_iterations=max_iterations,
                 principal_id=session.principal_id,
                 tenant_id=str((session.state or {}).get("tenant_id") or ""),
@@ -1038,6 +1039,7 @@ class AgentsPlatformRuntime:
         preflight: Callable[[Any, Any], bool] | None = None,
         persistent_concurrency: bool = False,
         concurrency_lease_seconds: float = 300.0,
+        is_owner: bool = False,
     ) -> MeshAgentWorkerService:
         """Build supervised workers using authenticated NodeOS dispatch."""
         if control_client is None:
@@ -1056,6 +1058,7 @@ class AgentsPlatformRuntime:
                 timeout_seconds=timeout_seconds,
                 scheduling_policy=scheduling_policy,
                 preflight=preflight,
+                is_owner=bool(is_owner),
             ),
             worker_count=worker_count,
             worker_prefix=worker_prefix,

@@ -37,11 +37,15 @@ class CompactLedger:
     @contextlib.contextmanager
     def _db_session(self) -> Generator[sqlite3.Connection, None, None]:
         conn = sqlite3.connect(self.db_path, timeout=10.0)
+        conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
         try:
             yield conn
             conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         finally:
             conn.close()
 
@@ -76,6 +80,15 @@ class CompactLedger:
                 )
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_receipts_block ON receipts(block_index)")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS ledger_replay_nonces (
+                    peer_id TEXT NOT NULL,
+                    nonce TEXT NOT NULL,
+                    expires_at REAL NOT NULL,
+                    PRIMARY KEY (peer_id, nonce)
+                )
+            """)
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_replay_nonces_exp ON ledger_replay_nonces(expires_at)")
 
     def _ensure_genesis(self) -> None:
         with self._lock, self._db_session() as conn:
@@ -138,7 +151,7 @@ class CompactLedger:
         for r in receipts:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO receipts (
+                INSERT INTO receipts (
                     receipt_id, timestamp, tool_name, task_hash, code_ast_hash,
                     inputs_hash, outputs_hash, elapsed_seconds, node_id, status, block_index
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -428,12 +441,141 @@ class CompactLedger:
 
             return data
 
-    def ingest_block_direct(self, block: LedgerBlock, receipts: list[ProofOfExecutionReceipt]) -> bool:
-        """Directly writes a cryptographically validated remote block and its receipts into the local chain."""
+    def consume_replay_nonce(self, peer_id: str, nonce: str, expires_at: float, now: float) -> bool:
+        """Atomically record a verified request nonce. Returns False if replayed."""
         with self._lock:
-            with self._db_session() as conn:
-                self._write_block_and_receipts(conn, block, receipts)
-            return True
+            conn = sqlite3.connect(self.db_path, timeout=10.0, isolation_level=None)
+            try:
+                conn.execute("PRAGMA foreign_keys=ON")
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute("DELETE FROM ledger_replay_nonces WHERE expires_at < ?", (float(now),))
+                try:
+                    conn.execute(
+                        "INSERT INTO ledger_replay_nonces (peer_id, nonce, expires_at) VALUES (?, ?, ?)",
+                        (peer_id, nonce, float(expires_at)),
+                    )
+                except sqlite3.IntegrityError:
+                    conn.execute("ROLLBACK")
+                    return False
+                conn.execute("COMMIT")
+                return True
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def ingest_remote_block_atomic(
+        self,
+        block: LedgerBlock,
+        receipts: list[ProofOfExecutionReceipt],
+    ) -> tuple[bool, str]:
+        """Atomically validates chain linkage, block/receipt conflict absence, and writes in one transaction."""
+        if block.index < 0:
+            return False, "Ungültiger Block-Index (< 0)."
+        if block.receipt_count != len(receipts):
+            return (
+                False,
+                f"Receipt-Anzahl Diskrepanz: Header meldet {block.receipt_count}, erhalten {len(receipts)}.",
+            )
+        if len(block.receipt_leaf_hashes) != len(receipts):
+            return False, "Anzahl der Receipt-Leaf-Hashes stimmt nicht mit Receipts überein."
+
+        seen_ids: set[str] = set()
+        for r in receipts:
+            rid = str(r.receipt_id or "").strip()
+            if not rid:
+                return False, "Receipt ohne gültige receipt_id abgelehnt."
+            if rid in seen_ids:
+                return False, f"Konflikt: Doppelte receipt_id '{rid}' innerhalb von Block #{block.index}."
+            seen_ids.add(rid)
+            if r.block_index is not None and int(r.block_index) != block.index:
+                return (
+                    False,
+                    f"Receipt '{rid}' verweist auf abweichenden Block #{r.block_index} (erwartet #{block.index}).",
+                )
+
+        with self._lock:
+            conn = sqlite3.connect(self.db_path, timeout=10.0, isolation_level=None)
+            try:
+                conn.execute("PRAGMA foreign_keys=ON")
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA synchronous=NORMAL")
+                conn.execute("BEGIN IMMEDIATE")
+                cur = conn.cursor()
+
+                cur.execute(
+                    "SELECT block_hash FROM blocks WHERE block_index = ?",
+                    (block.index,),
+                )
+                existing_row = cur.fetchone()
+                if existing_row is not None:
+                    conn.execute("ROLLBACK")
+                    if existing_row[0] == block.block_hash:
+                        return True, f"Block #{block.index} existiert bereits und ist identisch."
+                    return False, f"Konflikt: Lokaler Block #{block.index} hat abweichenden Hash."
+
+                if block.index > 0:
+                    cur.execute(
+                        "SELECT block_hash FROM blocks WHERE block_index = ?",
+                        (block.index - 1,),
+                    )
+                    prev_row = cur.fetchone()
+                    if prev_row is None:
+                        conn.execute("ROLLBACK")
+                        return False, f"Fehlender Vorgänger-Block #{block.index - 1}. Synchronisation erforderlich."
+                    if prev_row[0] != block.prev_hash:
+                        conn.execute("ROLLBACK")
+                        return False, f"Ungültiger prev_hash in Block #{block.index}. Vorgänger-Hash stimmt nicht überein."
+                else:
+                    if block.prev_hash != GENESIS_PREV_HASH:
+                        conn.execute("ROLLBACK")
+                        return False, "Genesis Block hat ungültigen prev_hash."
+
+                if seen_ids:
+                    id_list = list(seen_ids)
+                    for start in range(0, len(id_list), 500):
+                        batch = id_list[start : start + 500]
+                        placeholders = ",".join("?" for _ in batch)
+                        cur.execute(
+                            f"SELECT receipt_id, block_index FROM receipts WHERE receipt_id IN ({placeholders})",
+                            tuple(batch),
+                        )
+                        conflict_row = cur.fetchone()
+                        if conflict_row is not None:
+                            conn.execute("ROLLBACK")
+                            return (
+                                False,
+                                f"Konflikt: Receipt '{conflict_row[0]}' existiert bereits in Block #{conflict_row[1]} und darf nicht überschrieben werden.",
+                            )
+
+                try:
+                    self._write_block_and_receipts(conn, block, receipts)
+                except sqlite3.IntegrityError as exc:
+                    conn.execute("ROLLBACK")
+                    return False, f"Integritätskonflikt beim Schreiben von Block #{block.index}: {exc}"
+
+                conn.execute("COMMIT")
+                return True, f"Block #{block.index} erfolgreich verifiziert und synchronisiert."
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def ingest_block_direct(self, block: LedgerBlock, receipts: list[ProofOfExecutionReceipt]) -> bool:
+        """Atomically writes a validated remote block and its receipts without overwriting existing entries."""
+        ok, msg = self.ingest_remote_block_atomic(block, receipts)
+        if not ok:
+            raise sqlite3.IntegrityError(msg)
+        return True
 
     def get_stats(self) -> dict[str, Any]:
         """Returns high-level statistics for fleet monitoring and health checks."""

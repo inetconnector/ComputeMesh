@@ -69,7 +69,7 @@ class StatefulIdempotentCommandEnforcer:
                     return json.loads(row[0])
                 return None
 
-            existing = self._execute_with_savepoint(f"idempotency_check_{hashlib.md5(idempotency_key.encode()).hexdigest()}", _check)
+            existing = self._execute_with_savepoint(f"idempotency_check_{hashlib.sha256(idempotency_key.encode()).hexdigest()[:24]}", _check)
             if existing:
                 existing["_idempotent_replay"] = True
                 return existing
@@ -82,7 +82,7 @@ class StatefulIdempotentCommandEnforcer:
             def _record():
                 self._db.execute("INSERT INTO part7_idempotency_log(idempotency_key, command_type, result_json, executed_at) VALUES(?, ?, ?, ?)",
                                  (idempotency_key, command.get("type", "unknown"), json.dumps(result), datetime.now(UTC).isoformat()))
-            self._execute_with_savepoint(f"idempotency_record_{hashlib.md5(idempotency_key.encode()).hexdigest()}", _record)
+            self._execute_with_savepoint(f"idempotency_record_{hashlib.sha256(idempotency_key.encode()).hexdigest()[:24]}", _record)
             return result
 
         return execute_fn()
@@ -135,7 +135,7 @@ class StatefulCapacityLeaseManager:
             self._db.execute("INSERT INTO part7_capacity_leases(lease_id, amount, expires_at) VALUES(?, ?, ?)",
                              (lease_id, amount, time.time() + ttl_seconds))
             return True
-        return self._execute_with_savepoint(f"lease_{hashlib.md5(lease_id.encode()).hexdigest()}", _do_lease)
+        return self._execute_with_savepoint(f"lease_{hashlib.sha256(lease_id.encode()).hexdigest()[:24]}", _do_lease)
 
     def dispatch_job(self, job_id: str, required_capacity: int, lease_id: str | None = None) -> bool:
         def _do_dispatch():
@@ -157,12 +157,12 @@ class StatefulCapacityLeaseManager:
 
             self._db.execute("UPDATE part7_capacity_leases SET job_id=? WHERE lease_id=?", (job_id, lease_id))
             return True
-        return self._execute_with_savepoint(f"dispatch_{hashlib.md5(job_id.encode()).hexdigest()}", _do_dispatch)
+        return self._execute_with_savepoint(f"dispatch_{hashlib.sha256(job_id.encode()).hexdigest()[:24]}", _do_dispatch)
 
     def release_lease(self, lease_id: str) -> None:
         def _do_release():
             self._db.execute("DELETE FROM part7_capacity_leases WHERE lease_id=?", (lease_id,))
-        self._execute_with_savepoint(f"release_{hashlib.md5(lease_id.encode()).hexdigest()}", _do_release)
+        self._execute_with_savepoint(f"release_{hashlib.sha256(lease_id.encode()).hexdigest()[:24]}", _do_release)
 
     def _expire_leases(self) -> None:
         """Enforces: 'Expired leases MUST release capacity automatically.'"""

@@ -147,7 +147,22 @@ class TestWebUIStaticAssets(unittest.TestCase):
                 html,
                 f"service-worker update controls do not explicitly accept pointer input in {index}",
             )
-            revision = hashlib.md5(index.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            manifest_path = webui_root / "manifest.webmanifest"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["name"], "ComputeMesh WebUI Studio")
+            manifest_revision = hashlib.md5(
+                manifest_path.read_bytes().replace(b"\r\n", b"\n"),
+                usedforsecurity=False,
+            ).hexdigest()
+            self.assertIn(
+                f'url:"manifest.webmanifest",revision:"{manifest_revision}"',
+                service_worker.read_text(encoding="utf-8"),
+                f"service-worker manifest revision is stale for {manifest_path}",
+            )
+            revision = hashlib.md5(
+                index.read_bytes().replace(b"\r\n", b"\n"),
+                usedforsecurity=False,
+            ).hexdigest()
             self.assertIn(
                 f'url:"./",revision:"{revision}"',
                 service_worker.read_text(encoding="utf-8"),

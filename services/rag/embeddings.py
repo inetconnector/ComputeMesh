@@ -33,7 +33,7 @@ def _dense_semantic_embedding(text: str, dim: int = EMBEDDING_DIM) -> list[float
     for pos, word in enumerate(words):
         pos_weight = 1.0 / math.log2(pos + 3)
         # Word hash
-        h = int(hashlib.md5(word.encode("utf-8")).hexdigest(), 16)
+        h = int(hashlib.md5(word.encode("utf-8"), usedforsecurity=False).hexdigest(), 16)
         idx = h % dim
         sign = 1.0 if ((h >> 8) & 1) == 0 else -1.0
         vec[idx] += sign * 1.5 * pos_weight
@@ -42,7 +42,7 @@ def _dense_semantic_embedding(text: str, dim: int = EMBEDDING_DIM) -> list[float
         if len(word) >= 3:
             for i in range(len(word) - 2):
                 trigram = word[i : i + 3]
-                th = int(hashlib.md5(trigram.encode("utf-8")).hexdigest(), 16)
+                th = int(hashlib.md5(trigram.encode("utf-8"), usedforsecurity=False).hexdigest(), 16)
                 tidx = th % dim
                 tsign = 1.0 if ((th >> 8) & 1) == 0 else -1.0
                 vec[tidx] += tsign * 0.4
@@ -50,7 +50,7 @@ def _dense_semantic_embedding(text: str, dim: int = EMBEDDING_DIM) -> list[float
     # 2. Bigrams for phrase matching
     for i in range(len(words) - 1):
         bigram = f"{words[i]}_{words[i+1]}"
-        bh = int(hashlib.md5(bigram.encode("utf-8")).hexdigest(), 16)
+        bh = int(hashlib.md5(bigram.encode("utf-8"), usedforsecurity=False).hexdigest(), 16)
         bidx = bh % dim
         bsign = 1.0 if ((bh >> 8) & 1) == 0 else -1.0
         vec[bidx] += bsign * 0.8

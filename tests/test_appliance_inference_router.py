@@ -98,7 +98,7 @@ class TestStrictLocalModelSelection(unittest.TestCase):
 
         with patch(
             "services.appliance_dashboard.inference_router.urllib.request.urlopen",
-            return_value=_Response({"models": [{"name": "gemma4:26b"}]}),
+            return_value=_Response({"models": [{"name": "gemma3:4b"}]}),
         ):
             handled = InferenceRouter.handle_post(
                 handler,
@@ -116,7 +116,7 @@ class TestStrictLocalModelSelection(unittest.TestCase):
         status, payload = handler.responses[0]
         self.assertEqual(status, HTTPStatus.BAD_REQUEST)
         self.assertEqual(payload["error"]["code"], "model_not_available")
-        self.assertEqual(payload["error"]["available_models"], ["gemma4:26b"])
+        self.assertEqual(payload["error"]["available_models"], ["gemma3:4b"])
 
     def test_active_managed_gguf_uses_llama_server_endpoint(self):
         handler = _Handler()
@@ -133,7 +133,7 @@ class TestStrictLocalModelSelection(unittest.TestCase):
             "engine": {
                 "ready": True,
                 "endpoint": "http://127.0.0.1:8081",
-                "model_id": "org/real-model-q4",
+                "model_id": "bartowski/qwen2.5-32b-instruct-gguf",
             },
             "models": [],
         }
@@ -147,7 +147,7 @@ class TestStrictLocalModelSelection(unittest.TestCase):
                 handler,
                 "/v1/chat/completions",
                 json.dumps({
-                    "model": "org/real-model-q4",
+                    "model": "bartowski/qwen2.5-32b-instruct-gguf",
                     "messages": [{"role": "user", "content": "Hallo"}],
                     "stream": False,
                 }).encode("utf-8"),
@@ -167,8 +167,8 @@ class TestStrictLocalModelSelection(unittest.TestCase):
             {
                 "node_id": "cm-inference-node-01",
                 "endpoint": "http://192.168.1.27:8080",
-                "active_model": "qwen2.5:32b",
-                "models": [{"model_id": "qwen2.5:32b", "size_bytes": 20 * 1024**3}],
+                "active_model": "qwen3:32b",
+                "models": [{"model_id": "qwen3:32b", "size_bytes": 20 * 1024**3}],
                 "status": "online",
             }
         ]
@@ -181,8 +181,8 @@ class TestStrictLocalModelSelection(unittest.TestCase):
         status, payload = handler.responses[-1]
         self.assertEqual(status, HTTPStatus.OK)
         model_ids = [m["id"] for m in payload.get("data", [])]
-        self.assertIn("qwen2.5:32b", model_ids)
-        peer_entry = next(m for m in payload["data"] if m["id"] == "qwen2.5:32b")
+        self.assertIn("qwen3:32b", model_ids)
+        peer_entry = next(m for m in payload["data"] if m["id"] == "qwen3:32b")
         self.assertEqual(peer_entry["owned_by"], "fleet-peer:cm-inference-node-01")
 
     def test_chat_completion_offloaded_to_peer_node(self):
@@ -191,8 +191,8 @@ class TestStrictLocalModelSelection(unittest.TestCase):
             {
                 "node_id": "cm-inference-node-01",
                 "endpoint": "http://192.168.1.27:8080",
-                "active_model": "qwen2.5:32b",
-                "models": [{"model_id": "qwen2.5:32b"}],
+                "active_model": "qwen3:32b",
+                "models": [{"model_id": "qwen3:32b"}],
                 "status": "online",
             }
         ]
@@ -207,7 +207,7 @@ class TestStrictLocalModelSelection(unittest.TestCase):
                 handler,
                 "/v1/chat/completions",
                 json.dumps({
-                    "model": "qwen2.5:32b",
+                    "model": "qwen3:32b",
                     "messages": [{"role": "user", "content": "Complex prompt for 32B model"}],
                     "stream": False,
                 }).encode("utf-8"),

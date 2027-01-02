@@ -1,5 +1,50 @@
 ## 2027-01-01 — Local CRA remediation candidate
 
+### Follow-up, 2027-01-02
+
+Public baseline ff7e1abc29e73bac03da81e383bc297cee041be3 was pushed.
+Uncommitted changes synchronize WebUI manifests, Android selector and
+service-worker revisions, and update inference-router fixtures to allowlisted
+models. A regression checks both WebUI manifest revisions. The full public
+test selection reported 415 passed, 24 skipped, 14 subtests passed and one
+failure for the old signed manifest version. The focused WebUI static
+checks passed five tests. These changes still require a clean source commit
+before the release build. No release tag or deployment has been made.
+
+**P0 security remediation (2027-01-02, local uncommitted):**
+- Hardened MCP ledger broadcast (`H1`), sync-trigger (`H2`), and gateway
+  `Content-Length` handling (`services/mcp/ledger/peer_security.py`,
+  `compact_chain.py`, `sync.py`, `__init__.py`, `services/gateway/server.py`).
+- Enforced fail-closed Ed25519 peer request authentication with persistent
+  SQLite replay-nonce protection, Ed25519 block provenance verification,
+  atomic non-overwriting SQLite ingestion (`INSERT INTO` under lock +
+  `BEGIN IMMEDIATE`), admin-gated server-side peer allowlist for sync-trigger,
+  IP-pinned no-redirect HTTP(S) transport with byte caps, and HTTP 400/408
+  handling for negative/conflicting `Content-Length` and stalled reads.
+- Verification: `tests/test_gateway_ledger_p0_security.py` passed 7/7
+  (exit 0); `tests/test_p1_security_hardening.py` + P0/MCP/WebUI selection
+  passed 108/108 (exit 0); orchestrator/RAG/agents selection passed 269 tests
+  and 5 subtests (exit 0); targeted public security selection passed 90 tests
+  and 10 subtests with 1 pre-existing stale-manifest failure (`1.2.195 != 1.2.239`);
+  Bandit 1.9.4 HIGH count reduced from 20 to 1 (sole remaining finding is the
+  owner-only `terminal_runner.py:55`, triaged in parent repo
+  `docs/reports/BANDIT_HIGH_TRIAGE_2027-01-02.md`); `ruff` passed on all
+  modified/added files.
+- P1 security hardening (2027-01-02, local uncommitted): validated ledger GET
+  query params (`HTTP 400`) and gated `/v1/mcp/ledger/sync` behind Ed25519
+  peer auth or admin key; replaced `extractall` in
+  `services/mcp/builtin/archive_and_data_transform.py` with streaming
+  workspace-confined ZIP/TAR extraction; removed `shell=True` and added input
+  validation in `adb_bridge_tools.py`, `tool_installer.py`, and
+  `workspace_doctor.py`; switched `deploy_upgrade_32b_miner.py` to
+  `RejectPolicy()`; replaced MD5 savepoint identifiers with SHA-256 and
+  marked non-security hashes with `usedforsecurity=False`; defaulted
+  `build_mesh_agent_worker*` to `is_owner=False`. Release remains NO-GO until
+  clean commits, manifest/artifact rebuild, updated SBOM/VEX/signatures, and
+  physical acceptance.
+
+
+
 - The existing APK and AAB have different signing certificates. The local
   upload-key candidate matched the previous AAB certificate and produced a
   signed 1.2.239 AAB with SHA-256

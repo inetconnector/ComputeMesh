@@ -6,6 +6,7 @@ from __future__ import annotations
 import base64
 import logging
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -13,12 +14,13 @@ from typing import Any
 
 log = logging.getLogger("computemesh.mcp.adb_bridge")
 
+_VALID_DEVICE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+
 
 def _find_adb_binary() -> str:
     loc = shutil.which("adb")
     if loc:
         return loc
-    # Fallback to standard SDK locations
     candidates = [
         os.path.expandvars(r"%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe"),
         os.path.expandvars(r"%ANDROID_HOME%\platform-tools\adb.exe"),
@@ -33,7 +35,14 @@ def _find_adb_binary() -> str:
 
 
 def _resolve_device_arg(device_id: str | None = None) -> list[str]:
-    return ["-s", device_id.strip()] if device_id and device_id.strip() else []
+    if device_id is None:
+        return []
+    cleaned = str(device_id).strip()
+    if not cleaned:
+        return []
+    if not _VALID_DEVICE_ID_RE.fullmatch(cleaned):
+        raise ValueError(f"Ungültige ADB device_id '{cleaned}'.")
+    return ["-s", cleaned]
 
 
 def adb_list_devices() -> dict[str, Any]:
@@ -42,10 +51,11 @@ def adb_list_devices() -> dict[str, Any]:
         adb_bin = _find_adb_binary()
         proc = subprocess.run(
             [adb_bin, "devices", "-l"],
-            check=False, capture_output=True,
+            check=False,
+            capture_output=True,
             text=True,
             timeout=8.0,
-            shell=True,
+            shell=False,
         )
         if proc.returncode != 0:
             return {"error": f"ADB-Befehl fehlgeschlagen: {proc.stderr}", "devices": []}
@@ -82,11 +92,11 @@ def adb_capture_screenshot(
     output_path: str | None = None,
 ) -> dict[str, Any]:
     """Captures a real-time PNG screenshot from a connected Android edge device."""
-    adb_bin = _find_adb_binary()
-    args = [adb_bin] + _resolve_device_arg(device_id) + ["exec-out", "screencap", "-p"]
     t0 = time.time()
     try:
-        proc = subprocess.run(args, check=False, capture_output=True, timeout=12.0, shell=True)
+        adb_bin = _find_adb_binary()
+        args = [adb_bin, *_resolve_device_arg(device_id), "exec-out", "screencap", "-p"]
+        proc = subprocess.run(args, check=False, capture_output=True, timeout=12.0, shell=False)
         if proc.returncode != 0 or not proc.stdout:
             return {"error": "Screenshot-Aufnahme fehlgeschlagen.", "success": False}
 
@@ -111,13 +121,17 @@ def adb_capture_screenshot(
 
 def adb_install_app(apk_path: str, device_id: str | None = None) -> dict[str, Any]:
     """Installs or updates an Android APK on a target connected device."""
-    if not os.path.exists(apk_path):
+    clean_apk = str(apk_path or "").strip()
+    if not clean_apk or clean_apk.startswith("-") or "\x00" in clean_apk:
+        return {"error": f"Ungültiger APK-Pfad '{apk_path}'.", "success": False}
+    abs_apk = os.path.abspath(clean_apk)
+    if not os.path.isfile(abs_apk):
         return {"error": f"APK-Datei '{apk_path}' nicht gefunden.", "success": False}
 
-    adb_bin = _find_adb_binary()
-    args = [adb_bin] + _resolve_device_arg(device_id) + ["install", "-r", apk_path]
     try:
-        proc = subprocess.run(args, check=False, capture_output=True, text=True, timeout=60.0, shell=True)
+        adb_bin = _find_adb_binary()
+        args = [adb_bin, *_resolve_device_arg(device_id), "install", "-r", abs_apk]
+        proc = subprocess.run(args, check=False, capture_output=True, text=True, timeout=60.0, shell=False)
         out = (proc.stdout or "") + (proc.stderr or "")
         success = "Success" in out
         return {
@@ -136,10 +150,11 @@ def adb_get_system_log(
     filter_tag: str | None = None,
 ) -> dict[str, Any]:
     """Fetches recent logcat entries from the Android edge node."""
-    adb_bin = _find_adb_binary()
-    args = [adb_bin] + _resolve_device_arg(device_id) + ["logcat", "-d", "-t", str(min(200, lines))]
     try:
-        proc = subprocess.run(args, check=False, capture_output=True, text=True, timeout=10.0, shell=True)
+        safe_lines = max(1, min(200, int(lines)))
+        adb_bin = _find_adb_binary()
+        args = [adb_bin, *_resolve_device_arg(device_id), "logcat", "-d", "-t", str(safe_lines)]
+        proc = subprocess.run(args, check=False, capture_output=True, text=True, timeout=10.0, shell=False)
         raw_log = proc.stdout or ""
         log_lines = raw_log.splitlines()
         if filter_tag:
@@ -149,7 +164,7 @@ def adb_get_system_log(
             "success": True,
             "device_id": device_id or "default",
             "total_lines": len(log_lines),
-            "log": "\n".join(log_lines[-lines:]),
+            "log": "\n".join(log_lines[-safe_lines:]),
         }
     except (subprocess.SubprocessError, ImportError, OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, RuntimeError) as exc:
         return {"success": False, "error": f"Logcat-Fehler: {exc}"}

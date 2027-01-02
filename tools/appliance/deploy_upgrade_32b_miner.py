@@ -3,7 +3,8 @@ import sys
 
 def main():
     ssh = paramiko.SSHClient()
-    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    ssh.load_system_host_keys()
+    ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
     key_path = r'C:\Users\frede\.ssh\computemesh_miner_operator_ed25519'
     key = paramiko.Ed25519Key.from_private_key_file(key_path)
     ssh.connect('192.168.1.27', username='root', pkey=key, timeout=10)
