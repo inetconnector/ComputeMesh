@@ -735,6 +735,45 @@ class TestGatewayLedgerP0Security(unittest.TestCase):
         )
         self.assertLess(elapsed, 2.5)
 
+    def test_auth_runs_before_db_init_and_default_path_outside_source_tree(self) -> None:
+        # 1. Default path must never live inside the read-only source package dir
+        os.environ.pop("COMPUTEMESH_MCP_LEDGER_DB_PATH", None)
+        default_path = Path(compact_chain.resolve_default_ledger_db_path()).resolve()
+        source_dir = Path(compact_chain.__file__).resolve().parent
+        self.assertFalse(
+            default_path.is_relative_to(source_dir),
+            f"Default ledger DB path must be outside source tree, got: {default_path}",
+        )
+
+        # 2. Explicit env override is honored
+        custom_db = str(self.work_dir / "nested" / "custom_mcp_ledger.db")
+        os.environ["COMPUTEMESH_MCP_LEDGER_DB_PATH"] = custom_db
+        self.assertEqual(compact_chain.resolve_default_ledger_db_path(), custom_db)
+
+        # 3. Unauthenticated broadcast & sync return 401 BEFORE opening SQLite
+        #    (even if DB path points to an existing regular file used as parent dir -> would raise OSError/OperationalError)
+        blocker_file = self.work_dir / "not_a_dir"
+        blocker_file.write_text("x", encoding="utf-8")
+        os.environ["COMPUTEMESH_MCP_LEDGER_DB_PATH"] = str(blocker_file / "ledger.db")
+        compact_chain._global_ledger = None
+        sync._global_sync_engine = None
+
+        st_bcast, _ = self._http_post(
+            "/v1/mcp/ledger/blocks/broadcast",
+            {"block": {"index": 1}, "receipts": []},
+        )
+        self.assertEqual(st_bcast, 401)
+        self.assertIsNone(compact_chain._global_ledger)
+
+        req_sync = urllib.request.Request(
+            f"http://127.0.0.1:{self.gateway_port}/v1/mcp/ledger/sync?since=0",
+            method="GET",
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx_sync:
+            urllib.request.urlopen(req_sync, timeout=5)
+        self.assertEqual(ctx_sync.exception.code, 401)
+        self.assertIsNone(compact_chain._global_ledger)
+
 
 if __name__ == "__main__":
     unittest.main()

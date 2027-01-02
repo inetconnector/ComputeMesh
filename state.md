@@ -1,3 +1,11 @@
+## 2027-01-02 — Follow-up Fix: `CompactLedger` Writable DB Path & Pre-DB Auth Ordering
+
+- Resolved live `systemd ProtectSystem=full` observation on `v1.2.239`:
+  - `services/mcp/ledger/compact_chain.py`: added `resolve_default_ledger_db_path()` honoring `COMPUTEMESH_MCP_LEDGER_DB_PATH` and defaulting outside the read-only code tree (`/var/lib/computemesh/mcp_ledger.db`, `<repo>/data/mcp_ledger.db`, or `~/.computemesh/mcp_ledger.db`), creating the parent directory safely.
+  - `services/mcp/ledger/sync.py` & `services/gateway/server.py`: made `LedgerSyncEngine.ledger` lazy and checked peer/admin auth on `POST /v1/mcp/ledger/blocks/broadcast` and `GET /v1/mcp/ledger/sync` before touching SQLite, returning crisp `HTTP 401` even if the DB path is unwritable.
+  - Regression test added in `tests/test_gateway_ledger_p0_security.py::test_auth_runs_before_db_init_and_default_path_outside_source_tree`.
+- Verification: `ruff check` (`All checks passed!`, exit 0) and `pytest tests/test_gateway_ledger_p0_security.py tests/test_p1_security_hardening.py` (**14 passed**, exit 0). (Source commit on `main`; live production stays on verified tag `v1.2.239` until next tagged release.)
+
 ## 2027-01-02 — Signed Release `v1.2.239` (Rebuilt from `d3d2ec87`, Verified SBOMs, OpenVEX & All Portal/Security Gates PASS)
 
 - **Source Commit Built:** `d3d2ec875b1606affb588443e1e23e37e6881660` (clean checkout including all P0/P1 security remediations: Ed25519 peer-authenticated atomic MCP ledger broadcast/sync, SSRF-hardened allowlisted sync-trigger, strict `Content-Length` + read-timeout handling, workspace-confined streaming archive extraction, `shell=False` MCP helper hardening, Bandit HIGH triage, and synchronized WebUI/Android assets).

@@ -47,10 +47,20 @@ class LedgerSyncEngine:
         max_response_bytes: int = DEFAULT_MAX_SYNC_RESPONSE_BYTES,
         max_receipts_per_block: int = MAX_RECEIPTS_PER_BLOCK,
     ) -> None:
-        self.ledger = ledger or get_compact_ledger()
+        self._ledger = ledger
         self._injected_peer_store = peer_store
         self.max_response_bytes = int(max_response_bytes)
         self.max_receipts_per_block = int(max_receipts_per_block)
+
+    @property
+    def ledger(self) -> CompactLedger:
+        if self._ledger is None:
+            self._ledger = get_compact_ledger()
+        return self._ledger
+
+    @ledger.setter
+    def ledger(self, value: CompactLedger | None) -> None:
+        self._ledger = value
 
     def get_peer_store(self) -> LedgerPeerTrustStore:
         if self._injected_peer_store is not None:
@@ -77,7 +87,7 @@ class LedgerSyncEngine:
             headers=headers,
             raw_body=raw_body,
             peer_store=peer_store,
-            replay_consumer=self.ledger.consume_replay_nonce,
+            replay_consumer=lambda p, n, exp, now: self.ledger.consume_replay_nonce(p, n, exp, now),
             expected_scope=SCOPE_LEDGER_BLOCK_BROADCAST,
             expected_audience=get_ledger_audience(),
         )
@@ -102,7 +112,7 @@ class LedgerSyncEngine:
             headers=headers,
             raw_body=b"",
             peer_store=peer_store,
-            replay_consumer=self.ledger.consume_replay_nonce,
+            replay_consumer=lambda p, n, exp, now: self.ledger.consume_replay_nonce(p, n, exp, now),
             expected_scope=SCOPE_LEDGER_SYNC_SERVE,
             expected_audience=get_ledger_audience(),
         )

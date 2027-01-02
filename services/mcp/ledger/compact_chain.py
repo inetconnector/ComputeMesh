@@ -11,8 +11,10 @@ import json
 import logging
 import os
 import sqlite3
+import sys
 import threading
 from collections.abc import Generator
+from pathlib import Path
 from typing import Any
 
 from .block import LedgerBlock, ProofOfExecutionReceipt
@@ -23,11 +25,31 @@ logger = logging.getLogger("ComputeMesh.MCP.Ledger")
 GENESIS_PREV_HASH = "0000000000000000000000000000000000000000000000000000000000000000"
 
 
+def resolve_default_ledger_db_path() -> str:
+    """Resolve a writable SQLite path outside the read-only source package tree."""
+    env_path = os.environ.get("COMPUTEMESH_MCP_LEDGER_DB_PATH", "").strip()
+    if env_path:
+        return env_path
+    if sys.platform == "win32":
+        return str(Path.home() / ".computemesh" / "mcp_ledger.db")
+
+    for candidate_dir in (
+        Path("/var/lib/computemesh"),
+        Path(__file__).resolve().parents[3] / "data",
+    ):
+        if candidate_dir.is_dir() and os.access(candidate_dir, os.W_OK):
+            return str(candidate_dir / "mcp_ledger.db")
+    return str(Path.home() / ".computemesh" / "mcp_ledger.db")
+
+
 class CompactLedger:
     """Manages the append-only cryptographic block chain and proof-of-execution receipts."""
 
     def __init__(self, db_path: str | None = None, auto_commit_batch_size: int = 50) -> None:
-        self.db_path = db_path or os.path.join(os.path.dirname(__file__), "computemesh_ledger.db")
+        self.db_path = db_path or resolve_default_ledger_db_path()
+        parent_dir = os.path.dirname(os.path.abspath(self.db_path))
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
         self.auto_commit_batch_size = auto_commit_batch_size
         self._lock = threading.Lock()
         self._pending_receipts: list[ProofOfExecutionReceipt] = []

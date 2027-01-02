@@ -2065,13 +2065,13 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
 
         if clean_path in ("/v1/mcp/ledger/sync", "/api/v1/mcp/ledger/sync"):
-            from services.mcp.ledger.sync import get_ledger_sync_engine
-            sync_engine = get_ledger_sync_engine()
             has_peer_hdrs = any(
                 self.headers.get(h)
                 for h in ("X-Ledger-Peer-Id", "X-Ledger-Signature", "X-Ledger-Nonce", "X-Ledger-Timestamp")
             )
             if has_peer_hdrs:
+                from services.mcp.ledger.sync import get_ledger_sync_engine
+                sync_engine = get_ledger_sync_engine()
                 ok_peer, _peer, err_peer, status_peer = sync_engine.authenticate_sync_request(
                     method="GET",
                     path=clean_path,
@@ -2084,8 +2084,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         HTTPStatus(status_peer),
                     )
                     return
-            elif not self._require_mcp_admin():
-                return
+            else:
+                if not self._require_mcp_admin():
+                    return
+                from services.mcp.ledger.sync import get_ledger_sync_engine
+                sync_engine = get_ledger_sync_engine()
 
             try:
                 since = int(query.get("since", [-1])[0])
